@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+description='''
+A wearable headlamp that casts a warm beam where you look.
+'''
+
+# Forge from 47.1, so NeoForge 47.1, which reports itself as Forge 47.1, loads the jar too.
+[[dependencies.${mod_id}]]
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="luminel"
+mandatory=false
+versionRange="[${luminel_min_version},2-alpha)"
+ordering="NONE"
+side="CLIENT"

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_helmet",
+    "minecraft:lantern"
+  ],
+  "result": {
+    "id": "mininghelmet:mining_helmet",
+    "count": 1
+  }
+}
