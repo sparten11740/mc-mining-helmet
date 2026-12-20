@@ -1,7 +1,7 @@
 name: release
 
-# A tag v<mod_version> releases that build: every node built and tested, its jar uploaded to
-# CurseForge, then a GitHub release with them all, its notes the version's section of CHANGELOG.md.
+# A tag v<mod_version> releases that build: every check of build.yml run and every jar booted, those same jars uploaded
+# to CurseForge, then a GitHub release with them all, its notes the version's section of CHANGELOG.md.
 on:
   push:
     tags: ['v*']
@@ -14,11 +14,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      matrix: ${{ steps.targets.outputs.matrix }}
       release-type: ${{ steps.version.outputs.release-type }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,6 +35,7 @@ jobs:
           case "$version" in
             *-alpha*) type=alpha ;;
             *-beta*) type=beta ;;
+            *-*) echo "::error::$version is neither an alpha, a beta nor a release"; exit 1 ;;
             *) type=release ;;
           esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -45,30 +45,54 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir dist
-          awk -v heading="## $VERSION " 'index($0, heading) == 1 { found = 1; next } found && /^## / { exit } found' \
+          if grep -qF "## $VERSION (unreleased)" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md still calls $VERSION unreleased"
+            exit 1
+          fi
+          awk -v version="$VERSION" '/^## / { found = $2 == version; next } found' \
             CHANGELOG.md > dist/release-notes.md
           if ! grep -q '[^[:space:]]' dist/release-notes.md; then
             echo "::error::CHANGELOG.md has no section headed ## $VERSION"
             exit 1
           fi
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          distribution: temurin
-          java-version: |
-            17
-            21
-            25
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+          name: release-notes
+          path: dist/release-notes.md
+          if-no-files-found: error
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/build.yml
+
+  # Gathers the jars the checks built and booted, rather than building others.
+  build:
+    needs: [version, checks]
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ needs.version.outputs.version }}
+      matrix: ${{ steps.targets.outputs.matrix }}
+      release-type: ${{ needs.version.outputs.release-type }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Build and test every node
-        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jars
+          path: build/libs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: dist
       - name: Every node has its jar, and each holds only what it should
         run: node tools/audit.mjs
       - name: Collect the jars
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           cp build/libs/mininghelmet-"$VERSION"+*.jar dist/
       - name: Read every loader and supported runtime from the build targets

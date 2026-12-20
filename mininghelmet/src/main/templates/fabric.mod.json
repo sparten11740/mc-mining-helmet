@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "A wearable headlamp that casts a warm beam where you look.",
+  "description": "A wearable headlamp that casts a warm beam where you look. Needs Luminel on the client for the beam.",
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {

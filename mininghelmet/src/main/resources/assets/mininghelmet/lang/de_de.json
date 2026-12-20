@@ -1,3 +1,5 @@
 {
-  "item.mininghelmet.mining_helmet": "Bergbauhelm"
+  "item.mininghelmet.mining_helmet": "Grubenhelm",
+  "item.mininghelmet.mining_helmet.hint": "%s drücken, um die Lampe ein- oder auszuschalten",
+  "key.mininghelmet.toggle_lamp": "Stirnlampe ein-/ausschalten"
 }

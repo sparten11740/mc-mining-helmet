@@ -83,20 +83,48 @@ function auditLuminel(name, loader, properties, text) {
   }
 }
 
-/** Check the item, recipe and display assets in the final remapped jar. */
-function auditItem(name, paths, format) {
-  const recipes = format === "1.20.1" ? "recipes" : "recipe";
-  const required = [
-    "dev/mininghelmet/MiningHelmet.class",
-    "dev/mininghelmet/client/Beam.class",
-    "assets/mininghelmet/models/item/mining_helmet.json",
-    "assets/mininghelmet/lang/en_us.json",
-    `data/mininghelmet/${recipes}/mining_helmet.json`,
-  ];
-  if (format === "1.21.4") required.push("assets/mininghelmet/items/mining_helmet.json");
-  for (const entry of required) {
-    if (!paths.includes(entry)) fault(name, `missing ${entry}`);
+/** The classes a loader's half must hold: its entry points, and on old Fabric what makes the glass glow. */
+function loaderClasses(loader, format) {
+  const old = format === "1.20.1" || format === "1.21.1";
+  return {
+    fabric: ["fabric/FabricEntrypoint", "fabric/client/FabricClientEntrypoint",
+      ...(old ? ["fabric/client/GlowingGlass"] : [])],
+    neoforge: ["neoforge/NeoForgeEntrypoint", "neoforge/NeoForgeEntrypoint$Client", "forgelike/ForgeRegistration"],
+    forge: ["forge/ForgeEntrypoint", "forge/ForgeEntrypoint$Client", "forgelike/ForgeRegistration"],
+  }[loader].map((name) => `platform/${name}`);
+}
+
+/** The data files a jar must hold for its game's format. */
+function dataFiles(format) {
+  const old = format === "1.20.1";
+  const unlocks = `data/mininghelmet/${old ? "advancements" : "advancement"}/recipes/tools`;
+  const files = [`data/mininghelmet/${old ? "recipes" : "recipe"}/mining_helmet.json`, `${unlocks}/mining_helmet.json`];
+  if (format === "1.21.4" || format === "26.1") files.push("assets/mininghelmet/items/mining_helmet.json");
+  if (format === "26.1") {
+    files.push("data/mininghelmet/recipe/mining_helmet_dyed.json", `${unlocks}/mining_helmet_dyed.json`,
+      "data/minecraft/tags/item/cauldron_can_remove_dye.json");
+  } else if (!old) {
+    files.push("data/minecraft/tags/item/dyeable.json");
   }
+  return files;
+}
+
+/** Check the classes, recipes and display assets in the final remapped jar. */
+function auditItem(jar, name, paths, loader, format) {
+  const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Headlamp", "client/LampClient",
+    "client/LampKey", "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp", ...loaderClasses(loader, format),
+    ...(["1.20.1", "1.21.1"].includes(format) ? ["mc/UpgradeRecipe"] : [])];
+  const assets = ["models/item/mining_helmet.json", "models/item/mining_helmet_off.json",
+    "textures/item/mining_helmet.png", "textures/item/mining_helmet_glass.png",
+    "textures/item/mining_helmet_glass_off.png", "lang/en_us.json", "lang/de_de.json"];
+  const required = [...classes.map((path) => `dev/mininghelmet/${path}.class`),
+    ...assets.map((path) => `assets/mininghelmet/${path}`), ...dataFiles(format)];
+  required.filter((entry) => !paths.includes(entry)).forEach((entry) => fault(name, `missing ${entry}`));
+  // NeoForge 1.21.1 drops a model that holds Forge's key, and a wrong key glows nowhere.
+  const glow = { "1.20.1": "forge_data", "1.21.1": "neoforge_data" }[format] ?? "light_emission";
+  const model = entryText(jar, "assets/mininghelmet/models/item/mining_helmet.json");
+  const found = ["forge_data", "neoforge_data", "light_emission"].filter((key) => model.includes(`"${key}"`));
+  if (found.join() !== glow) fault(name, `the lit model glows by ${found.join(" and ") || "nothing"}, not ${glow}`);
 }
 
 /** The paths of the entries in a jar. */
@@ -122,7 +150,7 @@ function audit(node) {
   const properties = nodeProperties(node);
   const range = properties.minecraft_version_range;
   const paths = entries(jar);
-  auditItem(name, paths, properties.data_format);
+  auditItem(jar, name, paths, loader, properties.data_format);
   const own = METADATA[loader];
   if (!paths.includes(own.file)) {
     fault(name, `no ${own.file}`);

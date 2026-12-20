@@ -1,3 +1,5 @@
 {
-  "item.mininghelmet.mining_helmet": "Mining Helmet"
+  "item.mininghelmet.mining_helmet": "Mining Helmet",
+  "item.mininghelmet.mining_helmet.hint": "Press %s to switch the lamp",
+  "key.mininghelmet.toggle_lamp": "Toggle Headlamp"
 }

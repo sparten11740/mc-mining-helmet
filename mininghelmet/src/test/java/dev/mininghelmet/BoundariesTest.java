@@ -25,7 +25,9 @@ final class BoundariesTest {
                 }
                 String code = Files.readString(file);
                 assertFalse(LOADER.matcher(code).find(), path);
-                assertFalse(!path.contains("/client/") && CLIENT.matcher(code).find(), path);
+                // The GameTests don't ship, and run on a server that would fail on a client class.
+                boolean shared = !path.contains("/client/") && !path.startsWith("gametest/");
+                assertFalse(shared && CLIENT.matcher(code).find(), path);
             }
         }
     }

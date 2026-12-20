@@ -2,4 +2,4 @@
 
 ## 0.1.0-alpha.1 (unreleased)
 
-Craft a mining helmet with an iron helmet and a lantern. With Luminel on the client, the lamp turns on when you wear the helmet and follows your aim.
+Craft a mining helmet with an iron helmet and a lantern. With Luminel on the client, the lamp turns on when you wear the helmet and follows your aim. Press H to switch it on or off. Craft the helmet with dyes to color its light, and wash them out in a cauldron. The helmet keeps the enchantments of the iron helmet you craft it from. Where Luminel can't draw, plain block light takes the place of the beam. The lamp does nothing on servers without the mod.

@@ -23,13 +23,15 @@ test("the jars boot for a build script, a node's versions, a metadata template o
     "gradle/wrapper/gradle-wrapper.jar",
     "mininghelmet/versions/1.20.1-forge/gradle.properties",
     "mininghelmet/src/main/templates/META-INF/neoforge.mods.toml",
-    "mininghelmet/src/main/java/dev/mininghelmet/platform/fabric/FabricEntrypoint.java"]) {
+    "mininghelmet/src/main/java/dev/mininghelmet/platform/fabric/FabricEntrypoint.java",
+    "mininghelmet/src/main/java/dev/mininghelmet/mc/HelmetItem.java",
+    "mininghelmet/src/generated/26.1/data/mininghelmet/recipe/mining_helmet.json"]) {
     assert.ok(needsBoot([file], []), file);
   }
 });
 
 test("the jars boot for a changed line registering something", () => {
-  const items = "mininghelmet/src/main/java/dev/mininghelmet/mc/HelmetItem.java";
+  const items = "mininghelmet/src/main/java/dev/mininghelmet/client/LampKey.java";
   assert.ok(needsBoot([items], [items]));
 });
 

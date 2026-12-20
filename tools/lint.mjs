@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // node tools/lint.mjs [--root <dir>] [file...]
 // Lints sources in the files given, read under the root (default: the working directory), or else every file
-// git's index holds in the working directory, read under the root, so a hook can lint a copy of what is staged. The
+// git's index holds in the working directory, read under the root, so a hook can lint a copy of what is staged.
+// Without a root, new files not yet in the index count too. The
 // rules' own planted mistakes (tools/lint/fixtures) are left out. Prints each finding as <file>:<line> <rule> <what>,
 // and exits 1 when there is any.
 
@@ -135,10 +136,10 @@ function lintJava(text, lines, found) {
   lintLambdas(code, found);
 }
 
-/** Whether a type declared on a line has a doc comment above it, annotations allowed between. */
+/** Whether a type declared on a line has a doc comment above it, annotations and Stonecutter's conditions between. */
 function documented(lines, index) {
   let above = index - 1;
-  while (above >= 0 && lines[above].trim().startsWith("@")) {
+  while (above >= 0 && /^(@|\/\/\?)/.test(lines[above].trim())) {
     above -= 1;
   }
   return above >= 0 && lines[above].trim().endsWith("*/");
@@ -228,7 +229,8 @@ function main(args) {
   const root = resolve(rootAt >= 0 ? args[rootAt + 1] : ".");
   const given = rootAt < 0 ? args : args.filter((arg, index) => index !== rootAt && index !== rootAt + 1);
   const paths = given.length > 0 ? given
-    : execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
+    : execFileSync("git", ["ls-files", ...(rootAt < 0 ? ["--cached", "--others", "--exclude-standard"] : [])],
+      { encoding: "utf8" }).split("\n").filter((path) => path && existsSync(join(root, path)));
   const findings = lintFiles(root, paths);
   findings.forEach((f) => console.log(`${f.path}:${f.line} ${f.rule} ${f.what}`));
   process.exit(findings.length > 0 ? 1 : 0);

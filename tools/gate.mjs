@@ -15,11 +15,13 @@ import { fileURLToPath } from "node:url";
 
 /** No commit: what git names the far side of a push that creates a ref, or the near side of one that deletes it. */
 const NO_COMMIT = /^0+$/;
-/** What the jars are booted for: the builds, the nodes' versions, the metadata templates and the loaders' halves. */
+/** What the jars are booted for: the builds, the nodes' versions, the metadata templates, the loaders' halves,
+ * the item and packet they register and the data a server reads. */
 const BOOTED_FOR = [/^settings\.gradle\.kts$/, /^build\.gradle\.kts$/, /^gradle\.properties$/, /^gradle\//,
   /^mininghelmet\/[^/]+\.gradle\.kts$/, /^mininghelmet\/gradle\.properties$/,
   /^mininghelmet\/versions\/[^/]+\/gradle\.properties$/,
-  /^mininghelmet\/src\/[^/]+\/templates\//, /\/dev\/mininghelmet\/platform\//];
+  /^mininghelmet\/src\/[^/]+\/templates\//, /\/dev\/mininghelmet\/(platform|mc)\//, /\/MiningHelmet\.java$/,
+  /^mininghelmet\/src\/generated\//];
 /** A changed line that registers something with the game, in a Java file. */
 const REGISTERS = "register";
 /** What may lie untracked beside the commit without changing what it builds: the worktrees of other work. */

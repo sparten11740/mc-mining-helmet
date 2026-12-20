@@ -5,10 +5,10 @@
 set -eu
 staged=$(mktemp -d)
 trap 'rm -rf "$staged"' EXIT INT TERM
-git ls-files -z -- '*.java' '*.kts' '*.mjs' '.githooks/*' \
+git ls-files -z -- '*.java' '*.kts' '*.mjs' '*.json' '*.md' '*.toml' '.githooks/*' \
     'mininghelmet/gradle.properties' 'mininghelmet/versions/*/gradle.properties' \
     | git checkout-index -z --stdin --prefix="$staged/"
 node "$staged/tools/lint.mjs" --root "$staged"
-if ! git diff --cached --quiet -- tools .githooks settings.gradle.kts; then
+if ! git diff --cached --quiet -- tools .githooks settings.gradle.kts mininghelmet/versions; then
     node --test "$staged"/tools/*.test.mjs > "$staged/tests.log" 2>&1 || { cat "$staged/tests.log"; exit 1; }
 fi

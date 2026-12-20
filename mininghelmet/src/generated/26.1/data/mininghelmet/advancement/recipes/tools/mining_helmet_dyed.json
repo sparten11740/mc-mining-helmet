@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mining_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mininghelmet:mining_helmet"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_mining_helmet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mininghelmet:mining_helmet_dyed"
+    ]
+  }
+}

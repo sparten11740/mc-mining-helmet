@@ -36,8 +36,8 @@ test("every supported loader and game combination belongs to exactly one artifac
   assert.deepEqual(served.sort(), expected.sort());
 });
 
-test("Fabric builds affected by Improved Transparency exclude the crashing Luminel versions", () => {
-  for (const game of ["26.4", "26.4.1"]) {
-    assert.equal(nodeProperties(`${game}-fabric`).luminel_min_version, "1.2.3");
+test("Builds for 26.4 and 26.4.1 exclude the Luminel versions that crash there", () => {
+  for (const node of ["26.4-fabric", "26.4-neoforge", "26.4.1-fabric"]) {
+    assert.equal(nodeProperties(node).luminel_min_version, "1.2.6");
   }
 });

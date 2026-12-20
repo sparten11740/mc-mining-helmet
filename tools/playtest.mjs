@@ -6,7 +6,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodes, ROOT, treeProperties } from "./nodes.mjs";
+import {
+  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, treeProperties,
+} from "./nodes.mjs";
 
 const { values } = parseArgs({ options: {
   node: { type: "string", default: checkedIn() },
@@ -36,15 +38,46 @@ function play(script) {
   return replies.at(-1);
 }
 
-function checkLight(equipped) {
-  const item = equipped ? `${treeProperties().mod_id}:mining_helmet` : "minecraft:air";
+function wear(item) {
   play(`server item replace entity @p armor.head with ${item}; wait 30t`);
+}
+
+/** Where the server keeps the worn helmet's switch, which the key must reach with or without Luminel. */
+function switchPath() {
+  const { data_format: format } = nodeProperties(node);
+  if (format === "1.20.1") return "Inventory[{Slot:103b}].tag.CustomModelData";
+  const slot = format === "1.21.1" ? "Inventory[{Slot:103b}]" : "equipment.head";
+  return `${slot}.components."minecraft:custom_model_data"`;
+}
+
+/** Pictures the helmet worn at night, as only a look shows a model that failed to load or glass that does not glow. */
+function picture(what) {
+  play("?server time set midnight; server tp @p 0.5 -60 0.5 0 0; camera at 1.4,-58,3 look 0.5,-58.3,0.5 fov=40");
+  const reply = play("wait 10t; settle; screenshot 1280 hud=off");
+  console.log(`Look at ${what}: ${JSON.stringify(reply).match(/[^"]+\.png/)?.[0] ?? JSON.stringify(reply)}`);
+  play("camera reset");
+}
+
+function press(on) {
+  play("key press key.mininghelmet.toggle_lamp; wait 30t");
+  play(`server execute ${on ? "unless" : "if"} data entity @p ${switchPath()}`);
+}
+
+/** The block light at the wearer's head, which only the fallback changes and only where no beam can show. */
+function checkFallback(what, lit) {
+  const head = JSON.stringify(play("wait 10t; block ~0,1,0 light"));
+  const light = Number(head.match(/block_light\W+(\d+)/)?.[1]);
+  assert.equal(light > 0, lit && !mods.length, `Block light ${light} for ${what}: ${head}`);
+}
+
+function checkLight(what, lit) {
+  checkFallback(what, lit);
   if (!mods.length) return;
   const since = play("messages limit=1").tick;
   play("cmd luminel owners; wait 5t");
-  const pattern = equipped ? "*mininghelmet*1*placed*1*drawn*" : "*no*owner*has*lights*placed*";
+  const pattern = lit ? "*mininghelmet*1*placed*1*drawn*" : "*no*owner*has*lights*placed*";
   const messages = play(`messages since=${since} match=${pattern}`);
-  assert(messages.rows?.length, `Missing Luminel result for ${item}: ${JSON.stringify(messages)}`);
+  assert(messages.rows?.length, `Missing Luminel result for ${what}: ${JSON.stringify(messages)}`);
 }
 
 assert(!ready(), "Close the existing client for this node first");
@@ -67,8 +100,22 @@ try {
   const log = readFileSync(join(run, "logs/latest.log"), "utf8");
   assert(log.includes(`${LOADED_ON} ${LOADER_NAMES[loaderOf(node)]}`));
   play(`create world ${world} flat peaceful; wait 40t`);
-  checkLight(true);
-  checkLight(false);
+  wear(`${treeProperties().mod_id}:mining_helmet`);
+  checkLight("a worn helmet", true);
+  picture("the lit lamp");
+  press(false);
+  checkLight("a lamp switched off", false);
+  picture("the dark lamp");
+  press(true);
+  checkLight("a lamp switched on again", true);
+  wear("minecraft:air");
+  checkLight("a bare head", false);
+  // Another dimension and leaving must not trip over a light left burning.
+  wear(`${treeProperties().mod_id}:mining_helmet`);
+  for (const [dimension, at] of [["the_end", "20.5 100 20.5"], ["overworld", "0.5 -60 0.5"]]) {
+    play(`server execute in minecraft:${dimension} run tp @p ${at}; wait 80t`);
+    checkFallback(dimension, true);
+  }
   play(`leave; delete world ${world}`);
   console.log(`Passed ${node} with${mods.length ? "" : "out"} Luminel`);
 } finally {
