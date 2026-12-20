@@ -111,9 +111,9 @@ function dataFiles(format) {
 
 /** Check the classes, recipes and display assets in the final remapped jar. */
 function auditItem(jar, name, paths, loader, format) {
-  const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Headlamp", "client/LampClient",
-    "client/LampKey", "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp", ...loaderClasses(loader, format),
-    ...(["1.20.1", "1.21.1"].includes(format) ? ["mc/UpgradeRecipe"] : [])];
+  const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Dust", "client/Headlamp",
+    "client/LampClient", "client/LampKey", "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp",
+    ...loaderClasses(loader, format), ...(["1.20.1", "1.21.1"].includes(format) ? ["mc/UpgradeRecipe"] : [])];
   const assets = ["models/item/mining_helmet.json", "models/item/mining_helmet_off.json",
     "textures/item/mining_helmet.png", "textures/item/mining_helmet_glass.png",
     "textures/item/mining_helmet_glass_off.png", "lang/en_us.json", "lang/de_de.json"];
