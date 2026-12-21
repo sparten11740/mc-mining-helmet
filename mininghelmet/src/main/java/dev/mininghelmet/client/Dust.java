@@ -29,8 +29,13 @@ final class Dust {
     private static final int AROUND = 2;
     private static final double EDGE = Math.cos(Math.toRadians(Beam.OUTER_ANGLE));
     private static final double CORE = Math.cos(Math.toRadians(Beam.INNER_ANGLE));
+    private final boolean local;
     private final List<Speck> specks = new ArrayList<>();
     private int age;
+
+    Dust(boolean local) {
+        this.local = local;
+    }
 
     /**
      * Gathers the specks round the beam.
@@ -51,10 +56,15 @@ final class Dust {
             int z = (int) Math.floor(lamp.z()) - REACH + block / side / side;
             double far = middle.set(x + 0.5, y + 0.5, z + 0.5).sub(lamp, way).length();
             boolean near = far < AROUND || way.dot(aim) > (EDGE - SPARE) * far;
-            if (far < REACH && near && lit.test(middle)) {
+            if (far < REACH && near && sample(x, y, z) && lit.test(middle)) {
                 gather(x, y, z, share);
             }
         }
+    }
+
+    /** Check walls for a stable quarter of the blocks in other players' beams, so the dust never flickers. */
+    private boolean sample(int x, int y, int z) {
+        return local || (scatter(x, y, z, PER_BLOCK) & 3) == 0;
     }
 
     private void gather(int x, int y, int z, float share) {

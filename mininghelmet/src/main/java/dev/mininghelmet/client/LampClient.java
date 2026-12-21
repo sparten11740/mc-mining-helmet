@@ -13,20 +13,21 @@ public final class LampClient {
     }
 
     /**
-     * Sends the key presses and lights the local player's lamp.
+     * Only the local player can send a switch request. Observers can see lamps without wearing one.
      *
      * @param served whether the server has this mod
      * @param send asks the server to switch the lamp
      */
     public static void tick(boolean luminel, BooleanSupplier served, Runnable send) {
         Player player = Minecraft.getInstance().player;
-        boolean usable = player != null && MiningHelmet.usable(player, served);
+        boolean connected = player != null && served.getAsBoolean();
+        boolean usable = MiningHelmet.usable(player, connected);
         if (LampKey.pressed() && usable) {
             send.run();
         }
         boolean on = usable && MiningHelmet.lampOn(player);
         if (luminel) {
-            Headlamp.tick(player, on);
+            Headlamp.tick(connected ? player : null, on);
         }
         GLOW.tick(on && !(luminel && Headlamp.draws()) ? player : null);
     }

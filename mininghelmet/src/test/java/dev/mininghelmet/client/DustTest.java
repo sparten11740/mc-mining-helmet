@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LuminelApi;
 import dev.luminel.testkit.TestLuminel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import org.joml.Vector3d;
@@ -38,6 +39,24 @@ final class DustTest {
     }
 
     @Test
+    void checksWallsForAStableSubsetOfRemoteDust() {
+        List<Vector3d> full = new ArrayList<>();
+        new Dust(true).tick(false, LAMP, SOUTH, 1, place -> full.add(new Vector3d(place)));
+        Dust remote = new Dust(false);
+        List<Vector3d> sampled = new ArrayList<>();
+        remote.tick(false, LAMP, SOUTH, 1, place -> sampled.add(new Vector3d(place)));
+        assertTrue(sampled.size() > full.size() / 6 && sampled.size() < full.size() / 3,
+            sampled.size() + " wall checks out of " + full.size());
+        assertTrue(full.containsAll(sampled));
+        assertTrue(corners(remote).size() > 0);
+        List<Vector3d> again = new ArrayList<>();
+        remote.tick(true, LAMP, SOUTH, 1, place -> again.add(new Vector3d(place)));
+        assertEquals(sampled, again);
+        remote.tick(true, LAMP, SOUTH, 1, place -> false);
+        assertEquals(0, corners(remote).size());
+    }
+
+    @Test
     void fadesWithTheBeam() {
         assertTrue(Dust.shine(new Vector3d(0, 0, 3), SOUTH) > 0.9F);
         assertEquals(0, Dust.shine(new Vector3d(3, 0, 1), SOUTH));
@@ -47,7 +66,7 @@ final class DustTest {
 
     @Test
     void driftsOnlyWhileTheWorldRuns() {
-        Dust dust = new Dust();
+        Dust dust = new Dust(true);
         dust.tick(true, LAMP, SOUTH, 1, place -> true);
         List<TestLuminel.Corner> before = corners(dust);
         dust.tick(false, LAMP, SOUTH, 1, place -> true);
@@ -57,7 +76,7 @@ final class DustTest {
     }
 
     private static List<TestLuminel.Corner> corners(float share, Predicate<Vector3dc> lit) {
-        Dust dust = new Dust();
+        Dust dust = new Dust(true);
         dust.tick(true, LAMP, SOUTH, share, lit);
         return corners(dust);
     }

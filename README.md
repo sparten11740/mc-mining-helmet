@@ -1,9 +1,24 @@
 # Mining Helmet
 
-![The helmet with its lamp on, and its beam in a dark cave](docs/mining-helmet.jpg)
+Combine an **iron helmet** and a **lantern** in your crafting grid. The headlamp lights up the block
+you're looking at and leaves your offhand free. Press **H** to switch it on or off.
 
-Craft an iron helmet with a lantern and wear the result to light up where you look. Press **H** to switch the lamp on or off. Craft the helmet with dyes to color the beam, and wash it in a cauldron to undo that. It keeps the iron helmet's enchantments but gives no armor.
+![The headlamp up close and the circle of light it casts on a cave wall](docs/mining-helmet.jpg)
 
-Install it on both the client and the server, for Fabric (with Fabric API), Forge or NeoForge. Add [Luminel](https://github.com/sparten11740/mc-luminel) on the client for the beam and the dust drifting in it. Without Luminel, or under a shader pack it [doesn't support](https://github.com/sparten11740/mc-luminel/blob/main/luminel-packs/README.md), you get plain white light instead. On servers without the mod the lamp does nothing.
+The helmet keeps its custom name and enchantments but gives no armor points. The light won't stop
+mobs from spawning.
+
+With [Luminel](https://github.com/sparten11740/mc-luminel) on your client, the lamp casts a beam up to
+32 blocks ahead. A soft glow lights the ground around your feet. Craft the helmet with dyes to color
+both lights, or wash the dye out in a water cauldron.
+
+You can see other players' beams up to 64 blocks away, even if you're not wearing a helmet. Only the
+viewer needs Luminel. Without it, you see just your own lamp's white light. That's also the default for
+[unsupported shader packs](https://github.com/sparten11740/mc-luminel/blob/main/luminel-packs/README.md).
+
+## Installation
+
+Install Mining Helmet on your client and on the server for multiplayer. Fabric also requires Fabric API.
+See [supported versions](CONTRIBUTING.md#supported-versions) for Fabric, Forge and NeoForge.
 
 <sub>[Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT). Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</sub>

@@ -1,7 +1,6 @@
 package dev.mininghelmet;
 
 import dev.mininghelmet.mc.Lamp;
-import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -51,8 +50,8 @@ public final class MiningHelmet {
      * Whether a client may work its player's lamp. On a server without the mod the others can't have one, so it would
      * be a cheat there. The server comes first: on one without the mod, Forge 1.20.1 unregisters the item.
      */
-    public static boolean usable(Player player, BooleanSupplier served) {
-        return served.getAsBoolean() && canSwitch(player);
+    public static boolean usable(Player player, boolean served) {
+        return served && canSwitch(player);
     }
 
     /** Flips the worn helmet's lamp with a click others can hear. Runs on the server. */

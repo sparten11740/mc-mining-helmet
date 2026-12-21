@@ -2,6 +2,7 @@ package dev.mininghelmet.gametest;
 
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.BlockGlowChecks;
+import dev.mininghelmet.client.NearbyLampChecks;
 import dev.mininghelmet.mc.Lamp;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -57,10 +58,11 @@ public final class MiningHelmetTests {
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.HEAD, stack);
         check(player, true);
-        if (!MiningHelmet.usable(player, () -> true) || MiningHelmet.usable(player, () -> false)) {
+        if (!MiningHelmet.usable(player, true) || MiningHelmet.usable(player, false)) {
             throw new IllegalStateException("The lamp must work only where the server has the mod");
         }
         checkSwitch(player);
+        NearbyLampChecks.check(helper, player, stack);
         new BlockGlowChecks(player, helper.absolutePos(new BlockPos(0, 4, 0))).all();
         checkDye(helper, player, stack);
         checkUnlock(helper.getLevel());

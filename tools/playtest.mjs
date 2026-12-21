@@ -75,7 +75,7 @@ function checkLight(what, lit) {
   if (!mods.length) return;
   const since = play("messages limit=1").tick;
   play("cmd luminel owners; wait 5t");
-  const pattern = lit ? "*mininghelmet*1*placed*1*drawn*" : "*no*owner*has*lights*placed*";
+  const pattern = lit ? "*mininghelmet*2*placed*2*drawn*" : "*no*owner*has*lights*placed*";
   const messages = play(`messages since=${since} match=${pattern}`);
   assert(messages.rows?.length, `Missing Luminel result for ${what}: ${JSON.stringify(messages)}`);
 }

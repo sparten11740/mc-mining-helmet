@@ -5,6 +5,10 @@ import dev.luminel.api.LitFrame;
 import dev.luminel.api.LuminelApi;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.mc.Lamp;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -17,22 +21,31 @@ import org.joml.Matrix4d;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
-/** The local player's lamp follows the wearer's eyes even in third person. */
+/** Each client follows the helmets it sees in Minecraft's equipment updates. */
 final class Headlamp {
-    private static final Beam BEAM = new Beam(Headlamp::pose);
-    private static final Dust DUST = new Dust();
-    /** Luminel keeps calling it for as long as the game runs. */
+    /** A respawn can replace the player object without changing its UUID or entity ID. */
+    private static final Map<Player, Headlamp> ACTIVE = new IdentityHashMap<>();
+    /** Draw in tick order so the local lamp gets first use of the frame's shared quad budget. */
+    private static final List<Headlamp> WITH_DUST = new ArrayList<>();
     private static final LitDrawing DRAWING = LuminelApi.drawAfterLights(Headlamp::drawDust);
     private static final double OWN_EYES = 0.5;
 
-    private static float eyeHeight;
-    private static float oldEyeHeight;
-    private static boolean lit;
-    private static int color;
+    private final Player wearer;
+    private final Beam beam;
+    private final Dust dust;
+    private float eyeHeight;
+    private float oldEyeHeight;
+    private int color;
+    private boolean seen;
     /** Whether the camera was away from the wearer's eyes in the last frame. */
-    private static boolean outside;
+    private boolean outside;
 
-    private Headlamp() {
+    private Headlamp(Player wearer, boolean local) {
+        this.wearer = wearer;
+        beam = new Beam(wearer.level(), this::pose, local);
+        dust = new Dust(local);
+        eyeHeight = wearer.getEyeHeight();
+        outside = !local;
     }
 
     /** Whether Luminel can draw now. Under a shader pack it doesn't know, it usually can't. */
@@ -40,32 +53,59 @@ final class Headlamp {
         return LuminelApi.drawing();
     }
 
-    /** Follows the player, who may be null while the lamp is off. */
-    static void tick(Player player, boolean on) {
-        if (player != null) {
-            easeEyes(player);
+    /** A null viewer also covers connections where the server doesn't have the mod. */
+    static void tick(Player viewer, boolean ownLamp) {
+        WITH_DUST.clear();
+        if (viewer != null) {
+            float share = 1 - Minecraft.getInstance().options.particles().get().ordinal() / 2F;
+            if (ownLamp) {
+                follow(viewer, true, share);
+            }
+            List<Player> others = NearbyLamps.find(viewer, viewer.level().players());
+            for (int i = 0; i < others.size(); i++) {
+                Player other = others.get(i);
+                follow(other, false, NearbyLamps.showDust(viewer, other, i) ? share : 0);
+            }
         }
-        lit = on;
-        color = on ? Lamp.light(MiningHelmet.headItem(player)) : Lamp.WARM;
-        BEAM.tick(on, color);
-        tickDust(player);
+        ACTIVE.values().removeIf(Headlamp::retireIfMissing);
     }
 
-    /** Shows as much dust as the player wants particles: all, half or none. */
-    private static void tickDust(Player player) {
-        float share = 1 - Minecraft.getInstance().options.particles().get().ordinal() / 2F;
+    private static void follow(Player player, boolean local, float share) {
+        Headlamp lamp = ACTIVE.computeIfAbsent(player, wearer -> new Headlamp(wearer, local));
+        lamp.seen = true;
+        lamp.easeEyes();
+        lamp.color = Lamp.light(MiningHelmet.headItem(player));
+        lamp.beam.shine(lamp.color);
+        lamp.tickDust(share);
+    }
+
+    /** Stop renewing and release the player immediately on switch-off, removal, logout or level change. */
+    private boolean retireIfMissing() {
+        if (!seen) {
+            beam.clear();
+            return true;
+        }
+        seen = false;
+        return false;
+    }
+
+    private void tickDust(float share) {
+        if (share == 0 || !DRAWING.calledThisFrame() || !beam.drawn()) {
+            dust.clear();
+            return;
+        }
         Matrix4d pose = new Matrix4d();
-        if (!lit || share == 0 || !DRAWING.calledThisFrame() || !pose(1, pose)) {
-            DUST.clear();
+        if (!pose(1, pose)) {
             return;
         }
         Vector3d lamp = lamp(pose);
         Vec3 from = new Vec3(lamp.x, lamp.y, lamp.z);
         // From the wearer's own eyes a wall hides what it keeps dark.
-        Predicate<Vector3dc> reached = at -> !outside || player.level().clip(new ClipContext(from,
-            new Vec3(at.x(), at.y(), at.z()), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType()
+        Predicate<Vector3dc> reached = at -> !outside || wearer.level().clip(new ClipContext(from,
+            new Vec3(at.x(), at.y(), at.z()), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, wearer)).getType()
             == HitResult.Type.MISS;
-        DUST.tick(moving(player.level()), lamp, aim(pose), share, reached);
+        dust.tick(moving(wearer.level()), lamp, aim(pose), share, reached);
+        WITH_DUST.add(this);
     }
 
     /** Whether the world runs, which it doesn't while the game is paused or its ticks are frozen. */
@@ -78,10 +118,12 @@ final class Headlamp {
 
     private static void drawDust(LitFrame frame) {
         Matrix4d pose = new Matrix4d();
-        if (lit && pose(frame.partialTick(), pose)) {
-            Vector3d lamp = lamp(pose);
-            outside = lamp.distance(frame.cameraX(), frame.cameraY(), frame.cameraZ()) > OWN_EYES;
-            DUST.draw(frame, lamp, aim(pose), color);
+        for (Headlamp light : WITH_DUST) {
+            if (light.beam.drawn() && light.pose(frame.partialTick(), pose)) {
+                Vector3d lamp = lamp(pose);
+                light.outside = lamp.distance(frame.cameraX(), frame.cameraY(), frame.cameraZ()) > OWN_EYES;
+                light.dust.draw(frame, lamp, aim(pose), light.color);
+            }
         }
     }
 
@@ -94,21 +136,20 @@ final class Headlamp {
     }
 
     /** Follows a crouch or a crawl as gently as the first-person camera does, half the way each tick. */
-    private static void easeEyes(Player player) {
+    private void easeEyes() {
         oldEyeHeight = eyeHeight;
-        eyeHeight += (player.getEyeHeight() - eyeHeight) * 0.5F;
+        eyeHeight += (wearer.getEyeHeight() - eyeHeight) * 0.5F;
     }
 
-    private static boolean pose(float partialTick, Matrix4d transform) {
-        Player player = Minecraft.getInstance().player;
-        if (player == null) {
+    private boolean pose(float partialTick, Matrix4d transform) {
+        if (wearer.isRemoved() || wearer.level() != Minecraft.getInstance().level) {
             return false;
         }
-        Vec3 eye = player.getEyePosition(partialTick);
-        double eased = eye.y - player.getEyeHeight() + Mth.lerp(partialTick, oldEyeHeight, eyeHeight);
+        Vec3 eye = wearer.getEyePosition(partialTick);
+        double eased = eye.y - wearer.getEyeHeight() + Mth.lerp(partialTick, oldEyeHeight, eyeHeight);
         transform.translation(eye.x, eased, eye.z)
-            .rotateY(Math.toRadians(-player.getViewYRot(partialTick)))
-            .rotateX(Math.toRadians(player.getViewXRot(partialTick)));
+            .rotateY(Math.toRadians(-wearer.getViewYRot(partialTick)))
+            .rotateX(Math.toRadians(wearer.getViewXRot(partialTick)));
         return true;
     }
 }

@@ -14,7 +14,9 @@ To check the lamp in a muted dev client, run the following.
 node tools/playtest.mjs --node 26.4.1-fabric --mods /absolute/path/to/luminel-1.2.6+26.4.1-fabric.jar
 ```
 
-Omit `--mods` to check the fallback light instead of the beam. The harness uses Blockpilot in a new flat world. For manual testing use `/give @s mininghelmet:mining_helmet`. With Luminel installed, `/luminel owners` should report one drawn light for `mininghelmet` while the helmet is equipped and switched on. The dust in the beam only shows where Luminel draws with its own renderer, so not under a shader pack by default.
+Omit `--mods` to check the fallback light. The harness uses Blockpilot in a new flat world. For manual testing use `/give @s mininghelmet:mining_helmet`. With Luminel installed, `/luminel owners` should report two lights for a single lit helmet, one spotlight and one point light.
+
+For multiplayer, join with a second player wearing a dyed helmet. A bareheaded client with Luminel should see both lights follow the other player. Check that switching off, removing the helmet, moving more than 64 blocks away and leaving the world each clear both lights. A client without Luminel should see only its own white light. Luminel's own renderer draws dust for the wearer and up to three other lamps within 24 blocks, subject to the Particles setting.
 
 ## Release workflow
 

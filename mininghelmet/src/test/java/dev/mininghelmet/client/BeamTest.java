@@ -1,50 +1,98 @@
 package dev.mininghelmet.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.luminel.api.LightGroup;
 import dev.luminel.api.LightOwner;
+import dev.luminel.api.LightPriority;
 import dev.luminel.api.LuminelApi;
+import dev.luminel.api.PointLight;
 import dev.luminel.api.SpotLight;
 import dev.luminel.testkit.TestLuminel;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.mc.Lamp;
+import java.util.List;
+import org.joml.Matrix4d;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** Exercise the real API without a Minecraft client or a graphics context. */
 final class BeamTest {
-    private static final int WARM = Lamp.WARM;
+    private static final int CYAN = 0x00FFFF;
+    private final Object level = new Object();
+    private TestLuminel engine;
+    private LightOwner owner;
 
-    @Test
-    void renewsOneSpotlightAndClearsItWhenRemoved() {
-        TestLuminel engine = TestLuminel.start();
-        engine.enterLevel(new Object());
-        LightOwner owner = LuminelApi.owner(MiningHelmet.MOD_ID);
-        Beam beam = new Beam((partial, transform) -> true);
-        beam.tick(false, WARM);
-        assertTrue(engine.lights(owner).isEmpty());
-        for (int tick = 0; tick < 30; tick++) {
-            beam.tick(true, WARM);
-            engine.frame();
-            assertEquals(1, engine.lights(owner).size());
-            assertInstanceOf(SpotLight.class, engine.lights(owner).get(0));
-        }
-        beam.tick(false, WARM);
-        assertTrue(engine.lights(owner).isEmpty());
-        beam.tick(true, WARM);
-        assertEquals(1, engine.lights(owner).size());
+    @BeforeEach
+    void start() {
+        engine = TestLuminel.start().status(TestLuminel.Status.ownRenderer()).enterLevel(level);
+        owner = LuminelApi.owner(MiningHelmet.MOD_ID);
     }
 
     @Test
-    void shinesAheadInTheColorGiven() {
-        TestLuminel engine = TestLuminel.start();
-        engine.enterLevel(new Object());
-        Beam beam = new Beam((partial, transform) -> true);
-        beam.tick(true, 0x20FF10);
+    void renewsBothLightsAndClearsThemTogether() {
+        Beam beam = new Beam(level, (partial, transform) -> true, true);
+        for (int tick = 0; tick < 30; tick++) {
+            beam.shine(tick < 15 ? Lamp.WARM : CYAN);
+            engine.tick().frame();
+            assertEquals(2, engine.lights(owner).size());
+            assertTrue(beam.drawn());
+        }
+        SpotLight spot = assertInstanceOf(SpotLight.class, engine.lights(owner).get(0));
+        PointLight glow = assertInstanceOf(PointLight.class, engine.lights(owner).get(1));
+        assertEquals(CYAN, spot.color());
+        assertEquals(CYAN, glow.color());
+        assertEquals(32, spot.reach());
+        assertEquals(4, glow.reach());
+        assertTrue(glow.intensity() > 0 && glow.intensity() < spot.intensity());
+        assertFalse(glow.hasFacing());
+        assertTrue(spot.aimZ() > 0.99);
+        beam.clear();
+        assertTrue(engine.lights(owner).isEmpty());
+    }
+
+    @Test
+    void eachWearerHasAnIndependentPoseAndSwitch() {
+        Beam local = new Beam(level, (partial, transform) -> true, true);
+        Beam other = new Beam(level, (partial, transform) -> move(transform, partial), false);
+        local.shine(Lamp.WARM);
+        other.shine(CYAN);
         engine.frame();
-        SpotLight light = (SpotLight) engine.lights(LuminelApi.owner(MiningHelmet.MOD_ID)).get(0);
-        assertEquals(0x20FF10, light.color());
-        assertTrue(light.aimZ() > 0.99, "the beam must point along the view, not " + light);
+        assertEquals(4, engine.lights(owner).size());
+        assertEquals(LightPriority.HIGH, engine.groups(owner).get(0).priority());
+        LightGroup remote = (LightGroup) engine.groups(owner).get(1);
+        assertEquals(LightPriority.NORMAL, remote.priority());
+        Matrix4d pose = new Matrix4d();
+        assertTrue(remote.pose().orElseThrow().pose(0.5F, pose));
+        assertEquals(8.5, pose.m30());
+        local.clear();
+        assertEquals(List.of(remote), engine.groups(owner));
+        assertEquals(2, engine.lights(owner).size());
+        assertTrue(engine.lights(owner).stream().allMatch(light -> light.color() == CYAN));
+        engine.visibility(remote, 0, 0).frame();
+        assertFalse(other.drawn());
+        other.clear();
+        assertTrue(engine.lights(owner).isEmpty());
+    }
+
+    private static boolean move(Matrix4d transform, float partial) {
+        transform.translation(8 + partial, 65, 0);
+        return true;
+    }
+
+    @Test
+    void stopsOnMissedTicksAndCannotRelightTheNextWorld() {
+        Beam other = new Beam(level, (partial, transform) -> true, false);
+        other.shine(CYAN);
+        engine.tick(14);
+        assertTrue(engine.lights(owner).isEmpty());
+        other.shine(CYAN);
+        assertEquals(2, engine.lights(owner).size());
+        engine.leaveLevel().enterLevel(new Object());
+        other.shine(CYAN);
+        assertTrue(engine.lights(owner).isEmpty());
     }
 }
