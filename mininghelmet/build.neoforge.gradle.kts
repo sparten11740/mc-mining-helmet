@@ -87,6 +87,8 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "neo_version" to (findProperty("neo_min_version")?.toString()
             ?: prop("neo_version")),
         "minecraft_version_range" to prop("minecraft_version_range"),
+        // NeoForge 26.2 and later read square icons from iconFile and warn about logoFile.
+        "icon_key" to (findProperty("neo_icon_key")?.toString() ?: "logoFile"),
     )
     inputs.properties(properties)
     expand(properties)

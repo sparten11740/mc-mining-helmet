@@ -83,6 +83,16 @@ function auditLuminel(name, loader, properties, text) {
   }
 }
 
+/** The icon the mod list shows, under the one key its loader reads: NeoForge 26.2 and later warn about logoFile. */
+function auditIcon(name, loader, properties, text) {
+  const [major, minor] = properties.minecraft_version.split(".").map(Number);
+  const key = loader === "neoforge" && (major > 26 || (major === 26 && minor >= 2)) ? "iconFile" : "logoFile";
+  const found = loader === "fabric" ? `icon=${JSON.parse(text).icon}`
+    : [...text.matchAll(/^(logoFile|iconFile)="([^"]+)"/gm)].map(([, field, path]) => `${field}=${path}`).join(", ");
+  const expected = `${loader === "fabric" ? "icon" : key}=assets/mininghelmet/icon.png`;
+  if (found !== expected) fault(name, `expected ${expected}, found ${found || "no icon"}`);
+}
+
 /** The classes a loader's half must hold: its entry points, and on old Fabric what makes the glass glow. */
 function loaderClasses(loader, format) {
   const old = format === "1.20.1" || format === "1.21.1";
@@ -114,7 +124,7 @@ function auditItem(jar, name, paths, loader, format) {
   const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Dust", "client/Headlamp",
     "client/LampClient", "client/LampKey", "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp",
     ...loaderClasses(loader, format), ...(["1.20.1", "1.21.1"].includes(format) ? ["mc/UpgradeRecipe"] : [])];
-  const assets = ["models/item/mining_helmet.json", "models/item/mining_helmet_off.json",
+  const assets = ["icon.png", "models/item/mining_helmet.json", "models/item/mining_helmet_off.json",
     "textures/item/mining_helmet.png", "textures/item/mining_helmet_glass.png",
     "textures/item/mining_helmet_glass_off.png", "lang/en_us.json", "lang/de_de.json"];
   const required = [...classes.map((path) => `dev/mininghelmet/${path}.class`),
@@ -159,6 +169,7 @@ function audit(node) {
     if (!own.pins(text, range)) fault(name, `${own.file} does not pin Minecraft ${range}`);
     auditShared(name, loader, properties, text);
     auditLuminel(name, loader, properties, text);
+    auditIcon(name, loader, properties, text);
   }
   const othersMetadata = Object.entries(METADATA).filter(([other]) => other !== loader).map(([, meta]) => meta.file);
   const strays = paths.filter((path) => othersMetadata.includes(path)
