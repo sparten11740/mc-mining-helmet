@@ -53,6 +53,7 @@ public final class NeoForgeEntrypoint {
         private static final boolean LUMINEL = ModList.get().isLoaded("luminel");
 
         static void register(IEventBus modBus) {
+            ForgeRegistration.list(modBus, Client::served);
             modBus.addListener(Client::keys);
             //? if <1.21.4
             modBus.addListener(Client::colors);

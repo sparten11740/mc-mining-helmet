@@ -59,6 +59,7 @@ public final class ForgeEntrypoint {
         private static final boolean LUMINEL = ModList.get().isLoaded("luminel");
 
         static void register(IEventBus modBus) {
+            ForgeRegistration.list(modBus, Client::served);
             modBus.addListener(Client::keys);
             modBus.addListener(Client::colors);
             MinecraftForge.EVENT_BUS.addListener(Client::tick);

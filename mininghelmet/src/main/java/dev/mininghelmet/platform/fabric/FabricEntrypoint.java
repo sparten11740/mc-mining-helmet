@@ -6,16 +6,11 @@ import dev.mininghelmet.mc.ToggleLamp;
 //? if <1.21.4
 import dev.mininghelmet.mc.UpgradeRecipe;
 import net.fabricmc.api.ModInitializer;
-//? if >=26.1 {
-/*import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-*///?} else
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? if >=1.21
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 /** Fabric registers items immediately. */
@@ -29,11 +24,6 @@ public final class FabricEntrypoint implements ModInitializer {
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, MiningHelmet.MOD_ID + ":" + UpgradeRecipe.ID,
             UpgradeRecipe.SERIALIZER);
         //?}
-        //? if >=26.1 {
-        /*CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-            .register(entries -> entries.accept(item));
-        *///?} else
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> tab.accept(item));
         //? if <1.21 {
         /*ServerPlayNetworking.registerGlobalReceiver(ToggleLamp.id(), (server, player, connection, buffer, reply) ->
             server.execute(() -> MiningHelmet.toggleLamp(player)));

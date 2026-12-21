@@ -4,6 +4,7 @@ import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.mc.HelmetItem;
 //? if <1.21.4
 import dev.mininghelmet.mc.UpgradeRecipe;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -37,13 +38,20 @@ public final class ForgeRegistration {
         recipes.register(bus);
         //?}
         bus.addListener(ForgeRegistration::setUp);
-        bus.addListener(ForgeRegistration::fillTab);
     }
 
-    private static void fillTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(MiningHelmet.item());
-        }
+    /**
+     * Lists the helmet in the creative inventory. A server without the mod throws out a player who takes it, so it
+     * isn't listed there.
+     *
+     * @param served whether the server has this mod
+     */
+    public static void list(IEventBus bus, BooleanSupplier served) {
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES && served.getAsBoolean()) {
+                event.accept(MiningHelmet.item());
+            }
+        });
     }
 
     /** The cauldron's and dispenser's maps are shared, so they change on the main thread. */

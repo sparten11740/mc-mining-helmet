@@ -80,6 +80,18 @@ function checkLight(what, lit) {
   assert(messages.rows?.length, `Missing Luminel result for ${what}: ${JSON.stringify(messages)}`);
 }
 
+/** The creative inventory must offer the helmet wherever the server has the mod, as a world of one's own does. */
+function checkListed() {
+  const tabs = play("server gamemode creative @p; key press key.inventory; wait 10t; screen full").rows;
+  const search = tabs.find((row) => row.kind === "tab" && row.label === "Search Items");
+  const [x, y, width, height] = search.bounds;
+  play(`click ${x + Math.floor(width / 2)},${y + Math.floor(height / 2)}; wait 5t; type mining helmet; wait 10t`);
+  const found = play("screen full").rows;
+  const helmet = `${treeProperties().mod_id}:mining_helmet`;
+  assert(found.some((row) => row.item === helmet), `The creative inventory lacks the helmet: ${JSON.stringify(found)}`);
+  play("close; wait 5t");
+}
+
 assert(!ready(), "Close the existing client for this node first");
 mkdirSync(run, { recursive: true });
 const file = join(run, "options.txt");
@@ -100,6 +112,7 @@ try {
   const log = readFileSync(join(run, "logs/latest.log"), "utf8");
   assert(log.includes(`${LOADED_ON} ${LOADER_NAMES[loaderOf(node)]}`));
   play(`create world ${world} flat peaceful; wait 40t`);
+  checkListed();
   wear(`${treeProperties().mod_id}:mining_helmet`);
   checkLight("a worn helmet", true);
   picture("the lit lamp");
