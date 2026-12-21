@@ -19,6 +19,8 @@ final class Beam {
     private static final float REACH = 32;
     /** One light is dim past a few blocks, and intensity stops at 1, so the beam counts as several. */
     private static final float STRENGTH = 5;
+    /** Lights the floor and walls a few blocks around the wearer, softly enough that the beam stays the brightest. */
+    static final float GLOW_REACH = 10;
     private final LightGroup group;
 
     Beam(Object level, PoseSource pose, boolean local) {
@@ -30,7 +32,7 @@ final class Beam {
         group.set(List.of(
             SpotLight.at(0, UP, FORWARD).aim(0, 0, 1).cone(INNER_ANGLE, OUTER_ANGLE)
                 .color(color).reach(REACH).countsAs(STRENGTH),
-            PointLight.at(0, 0, 0).color(color).reach(4).intensity(0.45F)));
+            PointLight.at(0, 0, 0).color(color).reach(GLOW_REACH)));
     }
 
     boolean drawn() {

@@ -46,8 +46,8 @@ final class BeamTest {
         assertEquals(CYAN, spot.color());
         assertEquals(CYAN, glow.color());
         assertEquals(32, spot.reach());
-        assertEquals(4, glow.reach());
-        assertTrue(glow.intensity() > 0 && glow.intensity() < spot.intensity());
+        assertEquals(Beam.GLOW_REACH, glow.reach());
+        assertTrue(glow.intensity() > 0 && glow.countsAs() < spot.countsAs());
         assertFalse(glow.hasFacing());
         assertTrue(spot.aimZ() > 0.99);
         beam.clear();
