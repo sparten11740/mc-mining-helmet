@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.1 (unreleased)
+## 1.0.0 (2026-12-22)
 
 Craft a mining helmet with an iron helmet and a lantern. The helmet keeps the iron helmet's enchantments. Press H to switch the lamp on or off. Craft the helmet with dyes to color its light, and wash them out in a cauldron.
 
