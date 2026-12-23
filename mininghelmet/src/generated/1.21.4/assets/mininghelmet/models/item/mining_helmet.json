@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/block",
-  "gui_light": "side",
+  "gui_light": "front",
   "textures": {
     "particle": "mininghelmet:item/mining_helmet",
     "helmet": "mininghelmet:item/mining_helmet",
