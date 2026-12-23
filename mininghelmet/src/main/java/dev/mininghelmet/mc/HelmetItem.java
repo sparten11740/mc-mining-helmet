@@ -3,6 +3,8 @@ package dev.mininghelmet.mc;
 import dev.mininghelmet.MiningHelmet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 //? if <26.1 {
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -13,9 +15,15 @@ import net.minecraft.network.chat.Component;
 //? if >=1.21 {
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 //?} else {
-/*import java.util.List;
+/*import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.TooltipFlag;
 *///?}
@@ -35,6 +43,9 @@ import net.minecraft.world.level.block.DispenserBlock;
 
 /** Adapts the old Equipable interface and the newer equippable item component to the same head slot. */
 public final class HelmetItem {
+    /** The iron helmet's armor points. */
+    private static final int ARMOR = 2;
+
     private HelmetItem() {
     }
 
@@ -48,12 +59,19 @@ public final class HelmetItem {
     public static Item create() {
         Item.Properties properties = new Item.Properties().stacksTo(1);
         //? if >=1.21
-        properties.component(DataComponents.LORE, new ItemLore(List.of(hint())));
+        properties.component(DataComponents.LORE, new ItemLore(List.of(hint()))).attributes(armor());
         //? if >=1.21.5 {
         /*return new Item(properties.setId(ResourceKey.create(Registries.ITEM, id())).equippable(EquipmentSlot.HEAD));
         *///?} else
         return new Wearable(properties);
     }
+
+    //? if >=1.21 {
+    private static ItemAttributeModifiers armor() {
+        AttributeModifier points = new AttributeModifier(id(), ARMOR, AttributeModifier.Operation.ADD_VALUE);
+        return ItemAttributeModifiers.builder().add(Attributes.ARMOR, points, EquipmentSlotGroup.HEAD).build();
+    }
+    //?}
 
     /** Names the key as the player has it bound, since nothing else in the game does. */
     private static Component hint() {
@@ -80,12 +98,23 @@ public final class HelmetItem {
         //? if <1.21
         /*DyeableLeatherItem,*/
         Equipable {
+        //? if <1.21 {
+        /*private static final Multimap<Attribute, AttributeModifier> WORN = ImmutableMultimap.of(Attributes.ARMOR,
+            new AttributeModifier(UUID.fromString("f509ec7b-e002-4148-a75d-77abac259f0b"), "Armor modifier", ARMOR,
+                AttributeModifier.Operation.ADDITION));
+        *///?}
+
         private Wearable(Properties properties) {
             super(properties);
         }
 
         //? if <1.21 {
         /*@Override
+        public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+            return slot == EquipmentSlot.HEAD ? WORN : super.getDefaultAttributeModifiers(slot);
+        }
+
+        @Override
         public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
             lines.add(hint());
         }

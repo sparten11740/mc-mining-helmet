@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+New and existing mining helmets now give 2 armor points when worn, the same as an iron helmet. They still don't wear out.
+
 ## 1.0.0 (2026-12-22)
 
 Craft a mining helmet with an iron helmet and a lantern. The helmet keeps the iron helmet's enchantments. Press H to switch the lamp on or off. Craft the helmet with dyes to color its light, and wash them out in a cauldron.

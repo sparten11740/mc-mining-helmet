@@ -5,8 +5,8 @@ you're looking at and leaves your offhand free. Press **H** to switch it on or o
 
 ![The headlamp up close and the circle of light it casts on a cave wall](docs/mining-helmet.jpg)
 
-The helmet keeps its custom name and enchantments but gives no armor points. The light won't stop
-mobs from spawning.
+You keep the iron helmet's 2 armor points, custom name, and enchantments. The helmet never wears out.
+The light won't stop mobs from spawning.
 
 With [Luminel](https://github.com/sparten11740/mc-luminel) on your client, the lamp casts a beam up to
 32 blocks ahead. A soft glow lights the ground around your feet. Craft the helmet with dyes to color

@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,9 +51,11 @@ public final class MiningHelmetTests {
     public static void all(GameTestHelper helper, Function<ServerLevel, ServerPlayer> players) {
         ServerPlayer player = players.apply(helper.getLevel());
         ItemStack stack = checkCraft(helper.getLevel());
-        if (stack.getMaxStackSize() != 1 || player.getEquipmentSlotForItem(stack) != EquipmentSlot.HEAD) {
-            throw new IllegalStateException("The helmet must be a non-stackable head item");
+        if (stack.getMaxStackSize() != 1 || stack.isDamageableItem()
+            || player.getEquipmentSlotForItem(stack) != EquipmentSlot.HEAD) {
+            throw new IllegalStateException("The helmet must be a non-stackable head item that never wears out");
         }
+        checkArmor(stack);
         player.setItemSlot(EquipmentSlot.MAINHAND, stack);
         check(player, false);
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -85,6 +88,31 @@ public final class MiningHelmetTests {
             throw new IllegalStateException("Expected a plain and an enchanted helmet: " + plain + ", " + enchanted);
         }
         return enchanted;
+    }
+
+    /** On the head it gives as many armor points as an iron helmet, and none in the hand. */
+    private static void checkArmor(ItemStack helmet) {
+        double iron = armor(new ItemStack(Items.IRON_HELMET), EquipmentSlot.HEAD);
+        double worn = armor(helmet, EquipmentSlot.HEAD);
+        double held = armor(helmet, EquipmentSlot.MAINHAND);
+        if (iron <= 0 || worn != iron || held != 0) {
+            throw new IllegalStateException("Expected " + iron + " armor worn and 0 held, not " + worn + ", " + held);
+        }
+    }
+
+    private static double armor(ItemStack stack, EquipmentSlot slot) {
+        //? if <1.21 {
+        /*return stack.getAttributeModifiers(slot).get(Attributes.ARMOR).stream()
+            .mapToDouble(modifier -> modifier.getAmount()).sum();
+        *///?} else {
+        double[] points = {0};
+        stack.forEachModifier(slot, (attribute, modifier) -> {
+            if (attribute.equals(Attributes.ARMOR)) {
+                points[0] += modifier.amount();
+            }
+        });
+        return points[0];
+        //?}
     }
 
     private static Object enchantments(ItemStack stack) {
