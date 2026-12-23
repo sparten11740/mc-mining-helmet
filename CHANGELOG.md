@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-23)
 
 New and existing mining helmets now give 2 armor points when worn, the same as an iron helmet. They still don't wear out.
 
