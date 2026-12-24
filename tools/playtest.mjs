@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import {
-  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, treeProperties,
+  checkedIn, HELMETS, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, treeProperties,
 } from "./nodes.mjs";
 
 const { values } = parseArgs({ options: {
@@ -121,6 +121,11 @@ try {
   picture("the dark lamp");
   press(true);
   checkLight("a lamp switched on again", true);
+  for (const helmet of Object.keys(HELMETS).slice(1)) {
+    wear(`${treeProperties().mod_id}:${helmet}`);
+    checkLight(helmet, true);
+    picture(helmet);
+  }
   wear("minecraft:air");
   checkLight("a bare head", false);
   // Another dimension and leaving must not trip over a light left burning.

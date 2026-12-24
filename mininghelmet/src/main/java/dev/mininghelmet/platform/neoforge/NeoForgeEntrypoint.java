@@ -3,8 +3,10 @@ package dev.mininghelmet.platform.neoforge;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.LampClient;
 import dev.mininghelmet.client.LampKey;
-//? if <1.21.4
+//? if <1.21.4 {
+import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.Lamp;
+//?}
 import dev.mininghelmet.mc.ToggleLamp;
 import dev.mininghelmet.platform.forgelike.ForgeRegistration;
 import net.minecraft.client.Minecraft;
@@ -40,7 +42,7 @@ public final class NeoForgeEntrypoint {
 
     /**
      * A client may join servers without the mod, where the lamp does nothing. A server with it needs clients to know
-     * the item.
+     * the items.
      */
     private static void packets(RegisterPayloadHandlersEvent event, Dist dist) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -66,7 +68,7 @@ public final class NeoForgeEntrypoint {
 
         //? if <1.21.4 {
         private static void colors(RegisterColorHandlersEvent.Item event) {
-            event.register(Lamp::tint, MiningHelmet.item());
+            event.register(Lamp::tint, Helmet.items());
         }
         //?}
 

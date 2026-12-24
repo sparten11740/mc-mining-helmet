@@ -13,9 +13,6 @@ val modId = parent!!.property("mod_id").toString()
 val treeDir = parent!!.projectDir
 
 apply(from = treeDir.resolve("common.gradle.kts"))
-// The mod's own metadata properties, which common.gradle.kts reads.
-@Suppress("UNCHECKED_CAST")
-val modMetadata = extra["modMetadata"] as Map<String, String>
 
 // Every jar lands in the root build/libs.
 tasks.jar {
@@ -81,24 +78,4 @@ tasks.named("check") {
     dependsOn("runGameTestServer")
 }
 
-val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val properties = modMetadata + mapOf(
-        "loader_version_range" to prop("loader_version_range"),
-        "neo_version" to (findProperty("neo_min_version")?.toString()
-            ?: prop("neo_version")),
-        "minecraft_version_range" to prop("minecraft_version_range"),
-        // NeoForge 26.2 and later read square icons from iconFile and warn about logoFile.
-        "icon_key" to (findProperty("neo_icon_key")?.toString() ?: "logoFile"),
-    )
-    inputs.properties(properties)
-    expand(properties)
-    from(treeDir.resolve("src/main/templates")) {
-        include("META-INF/neoforge.mods.toml")
-    }
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-}
-
-sourceSets.main {
-    resources.srcDir(generateModMetadata)
-}
-neoForge.ideSyncTask(generateModMetadata)
+neoForge.ideSyncTask(tasks.named("generateModMetadata"))

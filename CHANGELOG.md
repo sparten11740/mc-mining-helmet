@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+Diamond and netherite helmets can now become mining helmets too. Craft either one with a lantern, or upgrade a diamond mining helmet to netherite in a smithing table. They protect, wear out, repair, and enchant like the originals.
+
+The iron mining helmet still never wears out. In an anvil, it now takes enchanted books such as Protection or Respiration.
+
+On Minecraft 26.4 and later, dispensers put the helmet on again instead of dropping it.
+
+Update Mining Helmet on the client and the server together.
+
 ## 1.1.0 (2026-12-23)
 
 New and existing mining helmets now give 2 armor points when worn, the same as an iron helmet. They still don't wear out.

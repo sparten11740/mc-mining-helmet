@@ -9,8 +9,9 @@
 // Reads build/libs as ./gradlew assemble leaves it. The exit code is 0 when every jar holds up and 1 when one does not.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
-import { basename, join } from "node:path";
-import { jarOf, loaderOf, nodeProperties, nodes, ROOT, supportedReleases, treeProperties } from "./nodes.mjs";
+import { basename, join, relative } from "node:path";
+import { HELMETS, jarOf, loaderOf, nodeProperties, nodes, ROOT, supportedReleases, TREE, treeProperties }
+  from "./nodes.mjs";
 
 const LIBS = join(ROOT, "build", "libs");
 
@@ -35,8 +36,8 @@ const UNZIP_OUTPUT = 1 << 26;
 
 // What no jar may hold: the GameTests, which stay in development, Blockpilot, which only plays them, and Luminel's
 // classes, which Luminel's own jar brings.
-const NEVER = [/^dev\/mininghelmet\/gametest\//, /MiningHelmetGameTests/, /\/structures?\/empty\.nbt$/, /blockpilot/i,
-  /^dev\/luminel\//];
+const NEVER = [/^dev\/mininghelmet\/gametest\//, /MiningHelmetGameTests/, /Checks\.class$/,
+  /\/structures?\/empty\.nbt$/, /blockpilot/i, /^dev\/luminel\//];
 
 const failures = [];
 
@@ -104,31 +105,24 @@ function loaderClasses(loader, format) {
   }[loader].map((name) => `platform/${name}`);
 }
 
-/** The data files a jar must hold for its game's format. */
-function dataFiles(format) {
-  const old = format === "1.20.1";
-  const unlocks = `data/mininghelmet/${old ? "advancements" : "advancement"}/recipes/tools`;
-  const files = [`data/mininghelmet/${old ? "recipes" : "recipe"}/mining_helmet.json`, `${unlocks}/mining_helmet.json`];
-  if (format === "1.21.4" || format === "26.1") files.push("assets/mininghelmet/items/mining_helmet.json");
-  if (format === "26.1") {
-    files.push("data/mininghelmet/recipe/mining_helmet_dyed.json", `${unlocks}/mining_helmet_dyed.json`,
-      "data/minecraft/tags/item/cauldron_can_remove_dye.json");
-  } else if (!old) {
-    files.push("data/minecraft/tags/item/dyeable.json");
-  }
-  return files;
+/** The files below a folder, by their path in it. */
+function filesIn(folder) {
+  return readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
 }
 
-/** Check the classes, recipes and display assets in the final remapped jar. */
+/** Check the classes, and every resource written or generated for this format, in the final remapped jar. */
 function auditItem(jar, name, paths, loader, format) {
+  const mixins = ["1.20.1", "1.21.1"].includes(format);
   const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Dust", "client/Headlamp",
-    "client/LampClient", "client/LampKey", "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp",
-    ...loaderClasses(loader, format), ...(["1.20.1", "1.21.1"].includes(format) ? ["mc/UpgradeRecipe"] : [])];
-  const assets = ["icon.png", "models/item/mining_helmet.json", "models/item/mining_helmet_off.json",
-    "textures/item/mining_helmet.png", "textures/item/mining_helmet_glass.png",
-    "textures/item/mining_helmet_glass_off.png", "lang/en_us.json", "lang/de_de.json"];
+    "client/LampClient", "client/LampKey", "client/NearbyLamps", "mc/Helmet", "mc/HelmetItem", "mc/Lamp",
+    "mc/ToggleLamp",
+    ...loaderClasses(loader, format), ...(mixins ? ["mc/UpgradeRecipe", "client/mixin/CustomHeadLayerMixin",
+      "client/mixin/HumanoidArmorLayerMixin"] : [])];
   const required = [...classes.map((path) => `dev/mininghelmet/${path}.class`),
-    ...assets.map((path) => `assets/mininghelmet/${path}`), ...dataFiles(format)];
+    ...filesIn(join(TREE, "src/main/resources")), ...filesIn(join(TREE, "src/generated", format)),
+    ...Object.keys(HELMETS).map((item) => `assets/mininghelmet/textures/item/${item}.png`),
+    ...(mixins ? ["mininghelmet.mixins.json"] : []), ...(loader === "forge" ? ["mininghelmet.refmap.json"] : [])];
   required.filter((entry) => !paths.includes(entry)).forEach((entry) => fault(name, `missing ${entry}`));
   // NeoForge 1.21.1 drops a model that holds Forge's key, and a wrong key glows nowhere.
   const glow = { "1.20.1": "forge_data", "1.21.1": "neoforge_data" }[format] ?? "light_emission";

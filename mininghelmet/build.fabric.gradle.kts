@@ -74,26 +74,6 @@ loom {
     }
 }
 
-val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val properties = modMetadata + mapOf(
-        "fabric_loader_min_version" to prop("fabric_loader_min_version"),
-        "fabric_api_version" to (findProperty("fabric_api_min_version")?.toString()
-            ?: prop("fabric_api_version").substringBefore('+')),
-        "minecraft_version_range" to prop("minecraft_version_range"),
-        "java_version" to prop("java_version"),
-    )
-    inputs.properties(properties)
-    expand(properties)
-    from(treeDir.resolve("src/main/templates")) {
-        include("fabric.mod.json")
-    }
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-}
-
-sourceSets.main {
-    resources.srcDir(generateModMetadata)
-}
-
 // The GameTest mod's fabric.mod.json.
 val generateGameTestMetadata = tasks.register<ProcessResources>("generateGameTestMetadata") {
     val properties = modMetadata

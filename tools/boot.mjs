@@ -11,7 +11,9 @@
 // macOS's java_home. The exit code is 0 when every boot held and 1 when one failed.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -151,7 +153,7 @@ async function install(boot, folder, java) {
   }
   // Written once the installer has finished, so a server cut off part-way through installing is installed afresh.
   const installed = join(folder, "installed.ok");
-  if (existsSync(installed)) {
+  if (existsSync(installed) && readFileSync(installed, "utf8").trim() === boot.server.installer) {
     return;
   }
   const installer = await download(boot.server.installer);
@@ -174,8 +176,7 @@ async function prepare(boot, folder) {
   }
   mkdirSync(join(folder, "mods"));
   copyFileSync(boot.jar, join(folder, "mods", basename(boot.jar)));
-  for (const mod of boot.server.extraMods) {
-    const url = typeof mod === "function" ? await mod() : mod;
+  for (const url of boot.server.extraMods) {
     copyFileSync(await download(url), join(folder, "mods", basename(new URL(url).pathname)));
   }
   writeFileSync(join(folder, "eula.txt"), "eula=true\n");

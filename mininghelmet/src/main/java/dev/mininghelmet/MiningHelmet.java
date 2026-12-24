@@ -1,35 +1,27 @@
 package dev.mininghelmet;
 
+import dev.mininghelmet.mc.HelmetItem;
 import dev.mininghelmet.mc.Lamp;
-import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.LoggerFactory;
 
-/** Common identity and equipment rules. The loader supplies the registered item once its registry is ready. */
+/** The mod's identity and what a worn helmet does, on every loader. */
 public final class MiningHelmet {
     public static final String MOD_ID = "mininghelmet";
-    public static final String ITEM = "mining_helmet";
-    private static Supplier<Item> helmet;
 
     private MiningHelmet() {
     }
 
-    public static void init(String loader, Supplier<Item> registered) {
-        helmet = registered;
+    public static void init(String loader) {
         LoggerFactory.getLogger(MOD_ID).info("Mining Helmet loaded on {}", loader);
     }
 
-    public static Item item() {
-        return helmet.get();
-    }
-
     public static boolean wornBy(Player player) {
-        return headItem(player).is(item());
+        return headItem(player).getItem() instanceof HelmetItem;
     }
 
     public static ItemStack headItem(Player player) {
@@ -48,7 +40,7 @@ public final class MiningHelmet {
 
     /**
      * Whether a client may work its player's lamp. On a server without the mod the others can't have one, so it would
-     * be a cheat there. The server comes first: on one without the mod, Forge 1.20.1 unregisters the item.
+     * be a cheat there.
      */
     public static boolean usable(Player player, boolean served) {
         return served && canSwitch(player);

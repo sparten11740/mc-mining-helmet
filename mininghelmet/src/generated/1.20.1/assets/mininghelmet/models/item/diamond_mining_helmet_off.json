@@ -1,0 +1,7 @@
+{
+  "parent": "mininghelmet:item/mining_helmet_off",
+  "textures": {
+    "particle": "mininghelmet:item/diamond_mining_helmet",
+    "helmet": "mininghelmet:item/diamond_mining_helmet"
+  }
+}

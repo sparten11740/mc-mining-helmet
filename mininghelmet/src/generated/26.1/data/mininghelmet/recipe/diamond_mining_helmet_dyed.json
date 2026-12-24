@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "dye": "#minecraft:dyes",
+  "target": "mininghelmet:diamond_mining_helmet",
+  "result": {
+    "id": "mininghelmet:diamond_mining_helmet"
+  }
+}

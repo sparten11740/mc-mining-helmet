@@ -8,7 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 logoFile="assets/${mod_id}/icon.png"
 description='''
-A wearable headlamp that casts a warm beam where you look. Needs Luminel on the client for the beam.
+${mod_description}
 '''
 
 # Forge from 47.1, so NeoForge 47.1, which reports itself as Forge 47.1, loads the jar too.

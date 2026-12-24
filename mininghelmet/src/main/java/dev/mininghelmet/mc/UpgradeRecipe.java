@@ -1,8 +1,8 @@
 package dev.mininghelmet.mc;
 
 //? if <1.21.4 {
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 //? if >=1.21 {
@@ -20,7 +20,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 *///?}
 
 /**
- * A shapeless recipe whose result keeps the iron helmet's enchantments, name and other data. Later versions have
+ * A shapeless recipe whose result keeps the plain helmet's enchantments, name, wear and other data. Later versions have
  * {@code crafting_transmute} for it.
  */
 public final class UpgradeRecipe extends ShapelessRecipe {
@@ -44,7 +44,7 @@ public final class UpgradeRecipe extends ShapelessRecipe {
     @Override
     public ItemStack assemble(CraftingInput grid, HolderLookup.Provider registries) {
         ItemStack result = super.assemble(grid, registries);
-        grid.items().stream().filter(stack -> stack.is(Items.IRON_HELMET)).findFirst()
+        grid.items().stream().filter(stack -> stack.getItem() instanceof ArmorItem).findFirst()
             .ifPresent(helmet -> result.applyComponents(helmet.getComponentsPatch()));
         return result;
     }
@@ -70,7 +70,7 @@ public final class UpgradeRecipe extends ShapelessRecipe {
     /*@Override
     public ItemStack assemble(CraftingContainer grid, RegistryAccess registries) {
         ItemStack result = super.assemble(grid, registries);
-        grid.getItems().stream().filter(stack -> stack.is(Items.IRON_HELMET) && stack.hasTag()).findFirst()
+        grid.getItems().stream().filter(stack -> stack.getItem() instanceof ArmorItem && stack.hasTag()).findFirst()
             .ifPresent(helmet -> result.setTag(helmet.getTag().copy()));
         return result;
     }

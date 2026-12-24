@@ -1,0 +1,16 @@
+{
+  "type": "mininghelmet:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_helmet"
+    },
+    {
+      "item": "minecraft:lantern"
+    }
+  ],
+  "result": {
+    "item": "mininghelmet:netherite_mining_helmet",
+    "count": 1
+  }
+}

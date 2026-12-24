@@ -1,0 +1,16 @@
+{
+  "type": "mininghelmet:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_helmet"
+    },
+    {
+      "item": "minecraft:lantern"
+    }
+  ],
+  "result": {
+    "id": "mininghelmet:diamond_mining_helmet",
+    "count": 1
+  }
+}

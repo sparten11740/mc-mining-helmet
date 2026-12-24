@@ -53,7 +53,7 @@ public final class NearbyLampChecks {
         expect(viewer, List.of(viewer, friend));
     }
 
-    private static Player player(GameTestHelper helper) {
+    public static Player player(GameTestHelper helper) {
         //? if >=1.21 {
         return helper.makeMockPlayer(GameType.SURVIVAL);
         //?} else

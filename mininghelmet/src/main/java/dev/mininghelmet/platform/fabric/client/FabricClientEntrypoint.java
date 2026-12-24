@@ -1,8 +1,8 @@
 package dev.mininghelmet.platform.fabric.client;
 
-import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.LampClient;
 import dev.mininghelmet.client.LampKey;
+import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.ToggleLamp;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -41,10 +41,10 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         GlowingGlass.register();
     }
 
-    /** A server without the mod throws out a player who takes the helmet, so it isn't listed there. */
+    /** A server without the mod throws out a player who takes a helmet, so they aren't listed there. */
     private static void fillTab(CreativeModeTab.Output tab) {
         if (served()) {
-            tab.accept(MiningHelmet.item());
+            Helmet.list(tab);
         }
     }
 

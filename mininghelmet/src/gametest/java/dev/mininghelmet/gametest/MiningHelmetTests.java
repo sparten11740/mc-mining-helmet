@@ -3,6 +3,7 @@ package dev.mininghelmet.gametest;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.BlockGlowChecks;
 import dev.mininghelmet.client.NearbyLampChecks;
+import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.Lamp;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,11 +51,10 @@ public final class MiningHelmetTests {
     public static void all(GameTestHelper helper, Function<ServerLevel, ServerPlayer> players) {
         ServerPlayer player = players.apply(helper.getLevel());
         ItemStack stack = checkCraft(helper.getLevel());
-        if (stack.getMaxStackSize() != 1 || stack.isDamageableItem()
-            || player.getEquipmentSlotForItem(stack) != EquipmentSlot.HEAD) {
-            throw new IllegalStateException("The helmet must be a non-stackable head item that never wears out");
+        if (stack.getMaxStackSize() != 1 || player.getEquipmentSlotForItem(stack) != EquipmentSlot.HEAD) {
+            throw new IllegalStateException("The helmet must be a non-stackable head item");
         }
-        checkArmor(stack);
+        HelmetChecks.all(helper);
         player.setItemSlot(EquipmentSlot.MAINHAND, stack);
         check(player, false);
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -68,7 +67,7 @@ public final class MiningHelmetTests {
         NearbyLampChecks.check(helper, player, stack);
         new BlockGlowChecks(player, helper.absolutePos(new BlockPos(0, 4, 0))).all();
         checkDye(helper, player, stack);
-        checkUnlock(helper.getLevel());
+        checkUnlocks(helper.getLevel());
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         MiningHelmet.toggleLamp(player);
         check(player, false);
@@ -83,46 +82,21 @@ public final class MiningHelmetTests {
         ItemStack iron = new ItemStack(Items.IRON_HELMET);
         protect(level, iron);
         ItemStack enchanted = craft(level, List.of(lantern, iron));
-        if (!plain.is(MiningHelmet.item()) || plain.isEnchanted() || !enchanted.is(MiningHelmet.item())
+        if (!plain.is(Helmet.IRON.item()) || plain.isEnchanted() || !enchanted.is(Helmet.IRON.item())
             || !enchanted.isEnchanted() || !enchantments(iron).equals(enchantments(enchanted))) {
             throw new IllegalStateException("Expected a plain and an enchanted helmet: " + plain + ", " + enchanted);
         }
         return enchanted;
     }
 
-    /** On the head it gives as many armor points as an iron helmet, and none in the hand. */
-    private static void checkArmor(ItemStack helmet) {
-        double iron = armor(new ItemStack(Items.IRON_HELMET), EquipmentSlot.HEAD);
-        double worn = armor(helmet, EquipmentSlot.HEAD);
-        double held = armor(helmet, EquipmentSlot.MAINHAND);
-        if (iron <= 0 || worn != iron || held != 0) {
-            throw new IllegalStateException("Expected " + iron + " armor worn and 0 held, not " + worn + ", " + held);
-        }
-    }
-
-    private static double armor(ItemStack stack, EquipmentSlot slot) {
-        //? if <1.21 {
-        /*return stack.getAttributeModifiers(slot).get(Attributes.ARMOR).stream()
-            .mapToDouble(modifier -> modifier.getAmount()).sum();
-        *///?} else {
-        double[] points = {0};
-        stack.forEachModifier(slot, (attribute, modifier) -> {
-            if (attribute.equals(Attributes.ARMOR)) {
-                points[0] += modifier.amount();
-            }
-        });
-        return points[0];
-        //?}
-    }
-
-    private static Object enchantments(ItemStack stack) {
+    static Object enchantments(ItemStack stack) {
         //? if <1.21 {
         /*return stack.getEnchantmentTags();
         *///?} else
         return stack.getEnchantments();
     }
 
-    private static void protect(ServerLevel level, ItemStack iron) {
+    static void protect(ServerLevel level, ItemStack iron) {
         //? if <1.21 {
         /*iron.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 3);
         *///?} else {
@@ -156,7 +130,7 @@ public final class MiningHelmetTests {
         ItemStack dyed = craft(level, List.of(off, new ItemStack(redDye())));
         int color = Lamp.color(dyed);
         int red = color >> 16 & 0xFF;
-        if (Lamp.color(helmet) != Lamp.WARM || !dyed.is(MiningHelmet.item()) || Lamp.isOn(dyed)
+        if (Lamp.color(helmet) != Lamp.WARM || !dyed.is(Helmet.IRON.item()) || Lamp.isOn(dyed)
             || !dyed.isEnchanted() || red <= 2 * (color >> 8 & 0xFF) || red <= 2 * (color & 0xFF)) {
             throw new IllegalStateException("Expected a red, switched-off helmet, not " + dyed + " in " + color);
         }
@@ -172,36 +146,36 @@ public final class MiningHelmetTests {
         player.gameMode.useItemOn(player, helper.getLevel(), dyed, InteractionHand.MAIN_HAND,
             new BlockHitResult(Vec3.atCenterOf(cauldron), Direction.UP, cauldron, false));
         ItemStack washed = player.getItemBySlot(EquipmentSlot.MAINHAND);
-        if (!washed.is(MiningHelmet.item()) || Lamp.color(washed) != Lamp.WARM || Lamp.isOn(washed)) {
+        if (!washed.is(Helmet.IRON.item()) || Lamp.color(washed) != Lamp.WARM || Lamp.isOn(washed)) {
             throw new IllegalStateException("Expected the dye washed out and the switch kept, not " + washed);
         }
         player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     }
 
-    /** The recipe book learns the recipe from an advancement, which a parse error would only log. */
-    private static void checkUnlock(ServerLevel level) {
+    /** The recipe book learns each recipe from an advancement, which a parse error would only log. */
+    private static void checkUnlocks(ServerLevel level) {
         ServerAdvancementManager advancements = level.getServer().getAdvancements();
-        //? if <1.21 {
-        /*ResourceLocation id = new ResourceLocation(MiningHelmet.MOD_ID, "recipes/tools/" + MiningHelmet.ITEM);
-        boolean known = advancements.getAdvancement(id) != null;
-        *///?} else {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MiningHelmet.MOD_ID,
-            "recipes/tools/" + MiningHelmet.ITEM);
-        boolean known = advancements.get(id) != null;
-        //?}
-        if (!known) {
-            throw new IllegalStateException("No advancement unlocks the recipe");
+        for (String recipe : List.of("mining_helmet", "diamond_mining_helmet", "netherite_mining_helmet",
+            "netherite_mining_helmet_smithing")) {
+            String path = "recipes/tools/" + recipe;
+            //? if <1.21 {
+            /*boolean known = advancements.getAdvancement(new ResourceLocation(MiningHelmet.MOD_ID, path)) != null;
+            *///?} else
+            boolean known = advancements.get(ResourceLocation.fromNamespaceAndPath(MiningHelmet.MOD_ID, path)) != null;
+            if (!known) {
+                throw new IllegalStateException("No advancement unlocks " + recipe);
+            }
         }
     }
 
-    private static Item redDye() {
+    static Item redDye() {
         //? if >=26.2 {
         /*return Items.DYE.pick(DyeColor.RED);
         *///?} else
         return Items.RED_DYE;
     }
 
-    private static ItemStack craft(ServerLevel level, List<ItemStack> items) {
+    static ItemStack craft(ServerLevel level, List<ItemStack> items) {
         RecipeManager recipes = level.getServer().getRecipeManager();
         //? if >=1.21 {
         CraftingInput grid = CraftingInput.of(items.size(), 1, items);

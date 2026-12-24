@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "minecraft:netherite_helmet",
+  "material": "minecraft:lantern",
+  "result": {
+    "id": "mininghelmet:netherite_mining_helmet"
+  }
+}

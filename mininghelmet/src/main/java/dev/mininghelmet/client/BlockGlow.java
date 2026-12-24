@@ -50,7 +50,7 @@ final class BlockGlow {
         Vec3 eye = wearer.getEyePosition();
         Vec3 end = level.clip(new ClipContext(eye, eye.add(wearer.getViewVector(1).scale(REACH)),
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, wearer)).getLocation();
-        Predicate<BlockPos> open = pos -> (near.holds(level, pos) || far.holds(level, pos)
+        Predicate<BlockPos> open = pos -> level.isInWorldBounds(pos) && (near.holds(level, pos) || far.holds(level, pos)
             || lit(level.getBlockState(pos), far.brightness) != null) && !pushed(level, pos);
         BlockPos spot = lastOpen(eye, end, open);
         BlockPos head = lastOpen(eye, eye, open);

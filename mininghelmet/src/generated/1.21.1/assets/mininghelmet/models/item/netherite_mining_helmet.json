@@ -1,0 +1,15 @@
+{
+  "parent": "mininghelmet:item/mining_helmet",
+  "textures": {
+    "particle": "mininghelmet:item/netherite_mining_helmet",
+    "helmet": "mininghelmet:item/netherite_mining_helmet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "mininghelmet:item/netherite_mining_helmet_off"
+    }
+  ]
+}

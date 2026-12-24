@@ -12,6 +12,13 @@ export const TREE = join(ROOT, "mininghelmet");
 export const LOADED_ON = "Mining Helmet loaded on";
 export const LOADER_NAMES = { neoforge: "NeoForge", fabric: "Fabric", forge: "Forge" };
 
+/** Each helmet's item, as mc/Helmet names it, and the game's own helmet it is crafted from. */
+export const HELMETS = {
+  mining_helmet: "iron_helmet",
+  diamond_mining_helmet: "diamond_helmet",
+  netherite_mining_helmet: "netherite_helmet",
+};
+
 /** Every node, by name, in order: each folder in mininghelmet/versions with its gradle.properties, not a leftover. */
 export function nodes() {
   return readdirSync(join(TREE, "versions")).filter((node) => existsSync(join(nodeDir(node), "gradle.properties")))

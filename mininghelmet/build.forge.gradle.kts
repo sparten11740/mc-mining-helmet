@@ -15,9 +15,6 @@ val minecraft = prop("minecraft_version")
 val treeDir = parent!!.projectDir
 
 apply(from = treeDir.resolve("common.gradle.kts"))
-// The mod's own metadata properties, which common.gradle.kts reads.
-@Suppress("UNCHECKED_CAST")
-val modMetadata = extra["modMetadata"] as Map<String, String>
 
 // Forge 1.20.1 runs on SRG names: the jar the game loads is the reobfuscated one, which lands in the root build/libs
 // beside every other node's; the Mojang-named jar it is made from stays in this node's build/devlibs.
@@ -80,21 +77,16 @@ tasks.named("check") {
     dependsOn("runGameTestServer")
 }
 
-val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val properties = modMetadata + mapOf(
-        "loader_version_range" to prop("loader_version_range"),
-        "forge_version_range" to prop("forge_version_range"),
-        "minecraft_version_range" to prop("minecraft_version_range"),
-    )
-    inputs.properties(properties)
-    expand(properties)
-    from(treeDir.resolve("src/main/templates")) {
-        include("META-INF/mods.toml")
-    }
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-}
+legacyForge.ideSyncTask(tasks.named("generateModMetadata"))
 
-sourceSets.main {
-    resources.srcDir(generateModMetadata)
+// Forge finds the mixins by the manifest, and the game's SRG names for them in the refmap.
+mixin {
+    add(sourceSets.main.get(), "$modId.refmap.json")
+    config("$modId.mixins.json")
 }
-legacyForge.ideSyncTask(generateModMetadata)
+dependencies {
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
+}
+tasks.jar {
+    manifest.attributes("MixinConfigs" to "$modId.mixins.json")
+}

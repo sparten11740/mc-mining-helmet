@@ -8,9 +8,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 ${icon_key}="assets/${mod_id}/icon.png"
 description='''
-A wearable headlamp that casts a warm beam where you look. Needs Luminel on the client for the beam.
+${mod_description}
 '''
-
+${mixins}
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

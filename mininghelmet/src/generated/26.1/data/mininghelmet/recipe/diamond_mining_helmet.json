@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "minecraft:diamond_helmet",
+  "material": "minecraft:lantern",
+  "result": {
+    "id": "mininghelmet:diamond_mining_helmet"
+  }
+}

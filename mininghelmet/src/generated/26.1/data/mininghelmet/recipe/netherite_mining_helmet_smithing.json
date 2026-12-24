@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "mininghelmet:diamond_mining_helmet",
+  "addition": "#minecraft:netherite_tool_materials",
+  "result": {
+    "id": "mininghelmet:netherite_mining_helmet"
+  }
+}

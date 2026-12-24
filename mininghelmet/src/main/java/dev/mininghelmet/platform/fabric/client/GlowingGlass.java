@@ -1,9 +1,9 @@
 package dev.mininghelmet.platform.fabric.client;
 
 //? if <1.21.4 {
-import dev.mininghelmet.MiningHelmet;
-import dev.mininghelmet.mc.HelmetItem;
+import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.Lamp;
+import java.util.Arrays;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
@@ -28,7 +28,7 @@ final class GlowingGlass {
     }
 
     static void register() {
-        ColorProviderRegistry.ITEM.register(Lamp::tint, MiningHelmet.item());
+        ColorProviderRegistry.ITEM.register(Lamp::tint, Helmet.items());
         ModelLoadingPlugin.register(plugin -> plugin.modifyModelAfterBake().register(GlowingGlass::glowing));
     }
 
@@ -38,8 +38,8 @@ final class GlowingGlass {
         ResourceLocation id = context.topLevelId() == null ? null : context.topLevelId().id();
         //?} else
         /*ResourceLocation id = context.id();*/
-        if (renderer == null || model == null || id == null || !id.getNamespace().equals(MiningHelmet.MOD_ID)
-            || !id.getPath().equals(HelmetItem.id().getPath())) {
+        if (renderer == null || model == null
+            || Arrays.stream(Helmet.values()).noneMatch(helmet -> helmet.id().equals(id))) {
             return model;
         }
         return new Glowing(model, renderer.materialFinder().emissive(true).find());

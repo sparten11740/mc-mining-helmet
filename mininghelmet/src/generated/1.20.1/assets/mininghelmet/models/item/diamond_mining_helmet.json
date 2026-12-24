@@ -1,0 +1,15 @@
+{
+  "parent": "mininghelmet:item/mining_helmet",
+  "textures": {
+    "particle": "mininghelmet:item/diamond_mining_helmet",
+    "helmet": "mininghelmet:item/diamond_mining_helmet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "mininghelmet:item/diamond_mining_helmet_off"
+    }
+  ]
+}

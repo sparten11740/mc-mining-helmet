@@ -1,7 +1,7 @@
 package dev.mininghelmet.platform.forgelike;
 
 import dev.mininghelmet.MiningHelmet;
-import dev.mininghelmet.mc.HelmetItem;
+import dev.mininghelmet.mc.Helmet;
 //? if <1.21.4
 import dev.mininghelmet.mc.UpgradeRecipe;
 import java.util.function.BooleanSupplier;
@@ -28,8 +28,11 @@ public final class ForgeRegistration {
     }
 
     public static void init(String loader, IEventBus bus) {
+        MiningHelmet.init(loader);
         DeferredRegister<Item> items = DeferredRegister.create(Registries.ITEM, MiningHelmet.MOD_ID);
-        MiningHelmet.init(loader, items.register(MiningHelmet.ITEM, HelmetItem::create));
+        for (Helmet helmet : Helmet.values()) {
+            items.register(helmet.path(), helmet::create);
+        }
         items.register(bus);
         //? if <1.21.4 {
         DeferredRegister<RecipeSerializer<?>> recipes =
@@ -41,21 +44,21 @@ public final class ForgeRegistration {
     }
 
     /**
-     * Lists the helmet in the creative inventory. A server without the mod throws out a player who takes it, so it
-     * isn't listed there.
+     * Lists the helmets in the creative inventory. A server without the mod throws out a player who takes one, so
+     * they aren't listed there.
      *
      * @param served whether the server has this mod
      */
     public static void list(IEventBus bus, BooleanSupplier served) {
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES && served.getAsBoolean()) {
-                event.accept(MiningHelmet.item());
+                Helmet.list(event);
             }
         });
     }
 
-    /** The cauldron's and dispenser's maps are shared, so they change on the main thread. */
+    /** The cauldron's map is shared, so it changes on the main thread. */
     private static void setUp(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> HelmetItem.likeLeather(MiningHelmet.item()));
+        event.enqueueWork(Helmet::makeWashable);
     }
 }
