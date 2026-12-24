@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-24)
 
 Diamond and netherite helmets can now become mining helmets too. Craft either one with a lantern, or upgrade a diamond mining helmet to netherite in a smithing table. They protect, wear out, repair, and enchant like the originals.
 
