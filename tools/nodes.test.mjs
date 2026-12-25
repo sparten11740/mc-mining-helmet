@@ -16,14 +16,20 @@ test("the 26.1.2 jars use the matching runtime for every advertised game version
   }
 });
 
+test("the 26.4 NeoForge jar also serves 26.4.1, with that version's NeoForge", () => {
+  const releases = supportedReleases(nodeProperties("26.4-neoforge"));
+  assert.deepEqual(releases.map((release) => release.minecraft_version), ["26.4", "26.4.1"]);
+  assert.deepEqual(releases.map((release) => release.neo_version), ["26.4.0.34-beta", "26.4.1.5-beta"]);
+});
+
 test("unrelated version properties leave a single-release jar unchanged", () => {
   const build = nodeProperties("1.20.1-forge");
   assert.deepEqual(supportedReleases(build), [build]);
 });
 
 test("every supported loader and game combination belongs to exactly one artifact", () => {
-  const versions = ["1.21.1", "1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"];
-  const expected = ["1.20.1-fabric", "1.20.1-forge", "1.20.1-neoforge", "26.4.1-fabric",
+  const versions = ["1.21.1", "1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"];
+  const expected = ["1.20.1-fabric", "1.20.1-forge", "1.20.1-neoforge",
     ...versions.flatMap((game) => [`${game}-fabric`, `${game}-neoforge`])];
   const targets = nodes();
   assert.equal(targets.length, 15);

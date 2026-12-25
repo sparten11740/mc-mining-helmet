@@ -5,7 +5,7 @@ Use Node 24 and the Gradle wrapper, which needs a JDK to start. Stonecutter chec
 - `./gradlew build` runs unit tests and headless equipment tests across all 15 targets. Jars land in `build/libs/`.
 - `node tools/generate_resources.mjs` writes recipes, dye data and item definitions for the four data formats.
 - `node --test tools/*.test.mjs` checks the tooling. `node tools/audit.mjs` checks the jars and their metadata.
-- `node tools/boot.mjs` starts the packaged jars on all 20 dedicated server combinations. It downloads server files and writes `eula=true` to the isolated test servers. Run it only if you accept the Minecraft EULA.
+- `node tools/boot.mjs` starts the packaged jars on all 21 dedicated server combinations. It downloads server files and writes `eula=true` to the isolated test servers. Run it only if you accept the Minecraft EULA.
 - Gradle activates the Git hooks. They lint staged code and commit messages and run `node tools/gate.mjs` on push.
 
 To check the lamp in a muted dev client, run the following.
@@ -31,4 +31,4 @@ The manual build runs the checks and dedicated server boots. A matching version 
 | 26.1, 26.1.1, 26.1.2 | One 26.1.2 jar per loader for Fabric and NeoForge | 25 | 1.2.5 |
 | 26.2, 26.3 | Fabric, NeoForge | 25 | 1.0.0 |
 | 26.4 | Fabric, NeoForge | 25 | 1.2.6 |
-| 26.4.1 | Fabric | 25 | 1.2.6 |
+| 26.4.1 | Fabric, NeoForge (the 26.4 jar) | 25 | 1.2.6 on Fabric, 1.6.0 on NeoForge |
