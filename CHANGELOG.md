@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-25)
 
 All three mining helmets can now look like Minecraft's own, with a lamp on the front. To get that look, turn on "Vanilla-Style Mining Helmets" under Options → Resource Packs. The pack comes with the mod. It's off by default, so your helmets still look as they did in 1.3.0.
 
