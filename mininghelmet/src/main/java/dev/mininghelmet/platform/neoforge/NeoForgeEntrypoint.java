@@ -3,6 +3,7 @@ package dev.mininghelmet.platform.neoforge;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.LampClient;
 import dev.mininghelmet.client.LampKey;
+import dev.mininghelmet.client.VanillaPack;
 //? if <1.21.4 {
 import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.Lamp;
@@ -11,6 +12,9 @@ import dev.mininghelmet.mc.ToggleLamp;
 import dev.mininghelmet.platform.forgelike.ForgeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -22,6 +26,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 //? if >=1.21.11
 /*import net.neoforged.neoforge.client.network.ClientPacketDistributor;*/
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 //? if <1.21.11
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -57,6 +62,7 @@ public final class NeoForgeEntrypoint {
         static void register(IEventBus modBus) {
             ForgeRegistration.list(modBus, Client::served);
             modBus.addListener(Client::keys);
+            modBus.addListener(Client::packs);
             //? if <1.21.4
             modBus.addListener(Client::colors);
             NeoForge.EVENT_BUS.addListener(Client::tick);
@@ -64,6 +70,11 @@ public final class NeoForgeEntrypoint {
 
         private static void keys(RegisterKeyMappingsEvent event) {
             event.register(LampKey.KEY);
+        }
+
+        private static void packs(AddPackFindersEvent event) {
+            event.addPackFinders(MiningHelmet.id(VanillaPack.FOLDER), PackType.CLIENT_RESOURCES, VanillaPack.NAME,
+                PackSource.BUILT_IN, false, Pack.Position.TOP);
         }
 
         //? if <1.21.4 {

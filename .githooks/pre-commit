@@ -5,7 +5,7 @@
 set -eu
 staged=$(mktemp -d)
 trap 'rm -rf "$staged"' EXIT INT TERM
-git ls-files -z -- '*.java' '*.kts' '*.mjs' '*.json' '*.md' '*.toml' '.githooks/*' \
+git ls-files -z -- '*.java' '*.kts' '*.mjs' '*.json' '*.png' '*.md' '*.toml' '.githooks/*' \
     'mininghelmet/gradle.properties' 'mininghelmet/versions/*/gradle.properties' \
     | git checkout-index -z --stdin --prefix="$staged/"
 node "$staged/tools/lint.mjs" --root "$staged"

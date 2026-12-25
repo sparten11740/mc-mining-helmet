@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:item_layers",
+  "neoforge_data": {
+    "layers": {
+      "2": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "3": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  },
+  "textures": {
+    "layer0": "minecraft:item/diamond_helmet",
+    "layer1": "mininghelmet:item/rim",
+    "layer2": "mininghelmet:item/glass",
+    "layer3": "mininghelmet:item/bulb"
+  }
+}

@@ -31,8 +31,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 //?} else
 /*import net.minecraft.world.SimpleContainer;*/
-//? if >=1.21.4
-/*import net.minecraft.core.component.DataComponents;*/
+//? if >=1.21
+import net.minecraft.core.component.DataComponents;
+//? if >=1.21 <1.21.4
+import net.minecraft.world.item.component.CustomModelData;
 
 /** Compares each helmet with the game's own helmet of its material. */
 final class HelmetChecks {
@@ -42,10 +44,35 @@ final class HelmetChecks {
     static void all(GameTestHelper helper) {
         checkMaterials(helper);
         checkSmithing(helper.getLevel());
+        //? if <1.21.4
+        checkWorn();
         for (Helmet helmet : Helmet.values()) {
             checkDispenser(helper, helmet.item());
         }
     }
+
+    //? if <1.21.4 {
+    /** The worn helmet is a copy with the numbers the models know, but one with a number of its own stays as it is. */
+    private static void checkWorn() {
+        ItemStack helmet = new ItemStack(Helmet.IRON.item());
+        for (int[] numbers : new int[][] {{0, -1}, {1, 2}, {7, 7}}) {
+            number(helmet, numbers[0]);
+            ItemStack expected = helmet.copy();
+            number(expected, numbers[1]);
+            ItemStack before = helmet.copy();
+            if (!ItemStack.matches(expected, Lamp.onHead(helmet)) || !ItemStack.matches(before, helmet)) {
+                throw new IllegalStateException("Model " + numbers[0] + " must be worn as " + numbers[1]);
+            }
+        }
+    }
+
+    private static void number(ItemStack helmet, int model) {
+        //? if >=1.21 {
+        helmet.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(model));
+        //?} else
+        /*helmet.getOrCreateTag().putInt("CustomModelData", model);*/
+    }
+    //?}
 
     /** A dispenser puts the helmet on whoever stands before it. */
     private static void checkDispenser(GameTestHelper helper, Item helmet) {

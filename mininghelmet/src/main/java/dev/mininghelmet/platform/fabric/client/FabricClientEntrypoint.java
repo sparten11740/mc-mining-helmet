@@ -1,7 +1,9 @@
 package dev.mininghelmet.platform.fabric.client;
 
+import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.LampClient;
 import dev.mininghelmet.client.LampKey;
+import dev.mininghelmet.client.VanillaPack;
 import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.ToggleLamp;
 import net.fabricmc.api.ClientModInitializer;
@@ -17,7 +19,15 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? if <1.21
 /*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;*/
+//? if >=1.21.11 {
+/*import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+*///?} else {
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+//?}
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 
@@ -39,6 +49,13 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
             .register(FabricClientEntrypoint::fillTab);
         //? if <1.21.4
         GlowingGlass.register();
+        ModContainer mod = FabricLoader.getInstance().getModContainer(MiningHelmet.MOD_ID).orElseThrow();
+        //? if >=1.21.11 {
+        /*ResourceLoader.registerBuiltinPack(VanillaPack.ID, mod, VanillaPack.NAME, PackActivationType.NORMAL);
+        *///?} else {
+        ResourceManagerHelper.registerBuiltinResourcePack(VanillaPack.ID, mod, VanillaPack.NAME,
+            ResourcePackActivationType.NORMAL);
+        //?}
     }
 
     /** A server without the mod throws out a player who takes a helmet, so they aren't listed there. */

@@ -1,0 +1,7 @@
+{
+  "parent": "mininghelmet:item/worn_off",
+  "textures": {
+    "particle": "minecraft:item/diamond_helmet",
+    "helmet": "minecraft:models/armor/diamond_layer_1"
+  }
+}

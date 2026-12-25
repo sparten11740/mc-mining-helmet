@@ -3,7 +3,7 @@
 Use Node 24 and the Gradle wrapper, which needs a JDK to start. Stonecutter checks in the 1.21.1 NeoForge view. Keep the loader entry points and event wiring in `platform/`, Minecraft API differences in `mc/`, and rendering in `client/`. Forge and NeoForge share deferred registration. Server code must load without Luminel.
 
 - `./gradlew build` runs unit tests and headless equipment tests across all 15 targets. Jars land in `build/libs/`.
-- `node tools/generate_resources.mjs` writes recipes, dye data and item definitions for the four data formats.
+- `node tools/generate_resources.mjs` writes recipes, dye data and both of the helmets' looks for the four data formats. `tools/models.mjs` describes the looks. The vanilla one is a resource pack in the jar.
 - `node --test tools/*.test.mjs` checks the tooling. `node tools/audit.mjs` checks the jars and their metadata.
 - `node tools/boot.mjs` starts the packaged jars on all 21 dedicated server combinations. It downloads server files and writes `eula=true` to the isolated test servers. Run it only if you accept the Minecraft EULA.
 - Gradle activates the Git hooks. They lint staged code and commit messages and run `node tools/gate.mjs` on push.

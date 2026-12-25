@@ -1493,7 +1493,7 @@
       "from": [5.2, 11.924, 20.91],
       "to": [10.8, 14.276, 21],
       "faces": {
-        "south": { "uv": [0, 4.64, 16, 11.36], "texture": "#glass", "tintindex": 0 }
+        "south": { "uv": [0, 4.64, 16, 11.36], "texture": "#glass", "tintindex": 2 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1504,7 +1504,7 @@
       "from": [5.424, 11.196, 20.91],
       "to": [10.576, 15.004, 21],
       "faces": {
-        "south": { "uv": [0.64, 2.56, 15.36, 13.44], "texture": "#glass", "tintindex": 0 }
+        "south": { "uv": [0.64, 2.56, 15.36, 13.44], "texture": "#glass", "tintindex": 2 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1515,7 +1515,7 @@
       "from": [6.096, 10.524, 20.91],
       "to": [9.904, 15.676, 21],
       "faces": {
-        "south": { "uv": [2.56, 0.64, 13.44, 15.36], "texture": "#glass", "tintindex": 0 }
+        "south": { "uv": [2.56, 0.64, 13.44, 15.36], "texture": "#glass", "tintindex": 2 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1526,7 +1526,7 @@
       "from": [6.824, 10.3, 20.91],
       "to": [9.176, 15.9, 21],
       "faces": {
-        "south": { "uv": [4.64, 0, 11.36, 16], "texture": "#glass", "tintindex": 0 }
+        "south": { "uv": [4.64, 0, 11.36, 16], "texture": "#glass", "tintindex": 2 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1537,7 +1537,7 @@
       "from": [7.12, 12.73, 21.09],
       "to": [8.88, 13.47, 21.18],
       "faces": {
-        "south": { "uv": [5.486, 6.944, 10.514, 9.056], "texture": "#glass", "tintindex": 1 }
+        "south": { "uv": [5.486, 6.944, 10.514, 9.056], "texture": "#glass", "tintindex": 3 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1548,7 +1548,7 @@
       "from": [7.19, 12.502, 21.09],
       "to": [8.81, 13.698, 21.18],
       "faces": {
-        "south": { "uv": [5.687, 6.29, 10.313, 9.71], "texture": "#glass", "tintindex": 1 }
+        "south": { "uv": [5.687, 6.29, 10.313, 9.71], "texture": "#glass", "tintindex": 3 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1559,7 +1559,7 @@
       "from": [7.402, 12.29, 21.09],
       "to": [8.598, 13.91, 21.18],
       "faces": {
-        "south": { "uv": [6.29, 5.687, 9.71, 10.313], "texture": "#glass", "tintindex": 1 }
+        "south": { "uv": [6.29, 5.687, 9.71, 10.313], "texture": "#glass", "tintindex": 3 }
       },
       "forge_data": {
         "block_light": 15,
@@ -1570,7 +1570,7 @@
       "from": [7.63, 12.22, 21.09],
       "to": [8.37, 13.98, 21.18],
       "faces": {
-        "south": { "uv": [6.944, 5.486, 9.056, 10.514], "texture": "#glass", "tintindex": 1 }
+        "south": { "uv": [6.944, 5.486, 9.056, 10.514], "texture": "#glass", "tintindex": 3 }
       },
       "forge_data": {
         "block_light": 15,

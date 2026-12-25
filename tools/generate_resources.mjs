@@ -1,21 +1,14 @@
 #!/usr/bin/env node
-// The recipes, dye data and lit model in four formats, plus the item definition required since 1.21.4. Writes
-// src/generated afresh, so nothing it no longer makes stays behind.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// The recipes, dye data and the helmets' looks in four formats. Writes src/generated afresh, so nothing it no longer
+// makes stays behind.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { LOOKS, looks } from "./models.mjs";
 import { HELMETS, TREE, treeProperties } from "./nodes.mjs";
 
 const { mod_id: mod } = treeProperties();
 const FIRST = "mining_helmet";
 const GENERATED = join(TREE, "src/generated");
-const ASSETS = join(TREE, "src/main/resources/assets", mod);
-// The undyed light, from the code that shines it, as a signed ARGB number.
-const lamp = readFileSync(join(TREE, "src/main/java/dev/mininghelmet/mc/Lamp.java"), "utf8");
-const WARM = Number(`0xFF${lamp.match(/int WARM = 0x([0-9A-F]{6});/)[1]}`) | 0;
-// How a model says that a part glows. NeoForge 1.21.1 refuses a model that holds Forge's key, so each has only its own.
-const FULL = { block_light: 15, sky_light: 15 };
-const GLOW = { "1.20.1": { forge_data: FULL }, "1.21.1": { neoforge_data: FULL }, "1.21.4": { light_emission: 15 },
-  "26.1": { light_emission: 15 } };
 
 /** JSON with each list of numbers and each face on one line, as the model is written by hand. */
 function text(data) {
@@ -30,37 +23,6 @@ function write(format, path, data) {
   writeFileSync(file, text(data));
 }
 
-/** Before 1.21.4 the lit model itself names the dark one, for a lamp switched off. */
-function darkOverride(item) {
-  return [{ predicate: { custom_model_data: 1 }, model: `${mod}:item/${item}_off` }];
-}
-
-/** The dark model with clear glass in it, its tinted faces glowing. */
-function litModel(format, modern) {
-  const dark = JSON.parse(readFileSync(join(ASSETS, `models/item/${FIRST}_off.json`), "utf8"));
-  const tinted = (element) => Object.values(element.faces).some((face) => face.tintindex !== undefined);
-  return {
-    ...dark,
-    textures: { ...dark.textures, glass: `${mod}:item/${FIRST}_glass` },
-    elements: dark.elements.map((element) => (tinted(element) ? { ...element, ...GLOW[format] } : element)),
-    ...(modern ? {} : { overrides: darkOverride(FIRST) }),
-  };
-}
-
-/** The item definition: the dark model by the lamp's switch, the glass in the dye's color, the bulb white. */
-function definition(item) {
-  const tints = [{ type: "minecraft:dye", default: WARM }, { type: "minecraft:constant", value: -1 }];
-  const model = (name) => ({ type: "minecraft:model", model: name, tints });
-  return {
-    model: {
-      type: "minecraft:condition",
-      property: "minecraft:custom_model_data",
-      on_true: model(`${mod}:item/${item}_off`),
-      on_false: model(`${mod}:item/${item}`),
-    },
-  };
-}
-
 /** Puts a recipe in the recipe book once the player has held any of these. */
 function unlock(recipe, held) {
   const criteria = Object.fromEntries(held.map((name) => [`has_${name.split(":")[1]}`, {
@@ -71,17 +33,9 @@ function unlock(recipe, held) {
     rewards: { recipes: [recipe] } };
 }
 
-/** A helmet's model in its own metal: the first helmet's shape in another texture. */
-function recolored(item, suffix, old) {
-  return {
-    parent: `${mod}:item/${FIRST}${suffix}`,
-    textures: { particle: `${mod}:item/${item}`, helmet: `${mod}:item/${item}` },
-    ...(old && !suffix ? { overrides: darkOverride(item) } : {}),
-  };
-}
-
 rmSync(GENERATED, { recursive: true, force: true });
-for (const format of Object.keys(GLOW)) {
+for (const format of LOOKS) {
+  Object.entries(looks(format)).forEach(([path, data]) => write(format, path, data));
   const oldest = format === "1.20.1";
   const modern = format === "1.21.4" || format === "26.1";
   const recipes = `data/${mod}/${oldest ? "recipes" : "recipe"}`;
@@ -114,14 +68,6 @@ for (const format of Object.keys(GLOW)) {
       recipe(`${item}_dyed`, [id],
         { type: "minecraft:crafting_dye", category: "misc", dye: "#minecraft:dyes", target: id, result: { id } });
     }
-    if (item === FIRST) {
-      write(format, `assets/${mod}/models/item/${item}.json`, litModel(format, modern));
-    } else {
-      for (const suffix of ["", "_off"]) {
-        write(format, `assets/${mod}/models/item/${item}${suffix}.json`, recolored(item, suffix, !modern));
-      }
-    }
-    if (modern) write(format, `assets/${mod}/items/${item}.json`, definition(item));
   }
   // Forge 1.20.1 loads a mod's files as a pack only with this beside them.
   if (oldest) {

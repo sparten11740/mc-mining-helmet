@@ -62,10 +62,7 @@ public enum Helmet {
     }
 
     public ResourceLocation id() {
-        //? if <1.21 {
-        /*return new ResourceLocation(MiningHelmet.MOD_ID, path);
-        *///?} else
-        return ResourceLocation.fromNamespaceAndPath(MiningHelmet.MOD_ID, path);
+        return MiningHelmet.id(path);
     }
 
     /** Creates the item, once, when the loader registers it. */

@@ -2,6 +2,7 @@ package dev.mininghelmet;
 
 import dev.mininghelmet.mc.HelmetItem;
 import dev.mininghelmet.mc.Lamp;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,6 +19,14 @@ public final class MiningHelmet {
 
     public static void init(String loader) {
         LoggerFactory.getLogger(MOD_ID).info("Mining Helmet loaded on {}", loader);
+    }
+
+    /** A name of this mod's own, as the game wants it. */
+    public static ResourceLocation id(String path) {
+        //? if <1.21 {
+        /*return new ResourceLocation(MOD_ID, path);
+        *///?} else
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static boolean wornBy(Player player) {

@@ -3,5 +3,7 @@
   "item.mininghelmet.diamond_mining_helmet": "Diamond Mining Helmet",
   "item.mininghelmet.netherite_mining_helmet": "Netherite Mining Helmet",
   "item.mininghelmet.mining_helmet.hint": "Press %s to switch the lamp",
-  "key.mininghelmet.toggle_lamp": "Toggle Headlamp"
+  "key.mininghelmet.toggle_lamp": "Toggle Headlamp",
+  "pack.mininghelmet.vanilla": "Vanilla-Style Mining Helmets",
+  "pack.mininghelmet.vanilla.description": "Minecraft's own helmets with a lamp on the front"
 }

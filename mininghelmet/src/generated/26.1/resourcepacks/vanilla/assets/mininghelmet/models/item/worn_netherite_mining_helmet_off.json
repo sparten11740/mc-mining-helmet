@@ -1,0 +1,7 @@
+{
+  "parent": "mininghelmet:item/worn_off",
+  "textures": {
+    "particle": "minecraft:item/netherite_helmet",
+    "helmet": "minecraft:entity/equipment/humanoid/netherite"
+  }
+}

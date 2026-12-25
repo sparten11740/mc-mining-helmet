@@ -1,0 +1,27 @@
+{
+  "parent": "mininghelmet:item/worn",
+  "textures": {
+    "particle": "minecraft:item/iron_helmet",
+    "helmet": "minecraft:models/armor/iron_layer_1"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 0
+      },
+      "model": "mininghelmet:item/mining_helmet_icon"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "mininghelmet:item/mining_helmet_off"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "mininghelmet:item/worn_mining_helmet_off"
+    }
+  ]
+}

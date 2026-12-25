@@ -3,17 +3,24 @@ package dev.mininghelmet.platform.forge;
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.client.LampClient;
 import dev.mininghelmet.client.LampKey;
+import dev.mininghelmet.client.VanillaPack;
 import dev.mininghelmet.mc.Helmet;
 import dev.mininghelmet.mc.Lamp;
 import dev.mininghelmet.mc.ToggleLamp;
 import dev.mininghelmet.platform.forgelike.ForgeRegistration;
+import java.nio.file.Path;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -62,12 +69,25 @@ public final class ForgeEntrypoint {
         static void register(IEventBus modBus) {
             ForgeRegistration.list(modBus, Client::served);
             modBus.addListener(Client::keys);
+            modBus.addListener(Client::packs);
             modBus.addListener(Client::colors);
             MinecraftForge.EVENT_BUS.addListener(Client::tick);
         }
 
         private static void keys(RegisterKeyMappingsEvent event) {
             event.register(LampKey.KEY);
+        }
+
+        private static void packs(AddPackFindersEvent event) {
+            if (event.getPackType() != PackType.CLIENT_RESOURCES) {
+                return;
+            }
+            Path folder = ModList.get().getModFileById(MiningHelmet.MOD_ID).getFile()
+                .findResource(VanillaPack.FOLDER);
+            Pack pack = Pack.readMetaAndCreate(VanillaPack.ID.toString(), VanillaPack.NAME, false,
+                id -> new PathPackResources(id, folder, true), PackType.CLIENT_RESOURCES, Pack.Position.TOP,
+                PackSource.BUILT_IN);
+            event.addRepositorySource(packs -> packs.accept(pack));
         }
 
         private static void colors(RegisterColorHandlersEvent.Item event) {

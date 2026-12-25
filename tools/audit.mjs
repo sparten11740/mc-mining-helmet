@@ -10,8 +10,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import { HELMETS, jarOf, loaderOf, nodeProperties, nodes, ROOT, supportedReleases, TREE, treeProperties }
-  from "./nodes.mjs";
+import { VANILLA } from "./models.mjs";
+import { jarOf, loaderOf, nodeProperties, nodes, ROOT, supportedReleases, TREE, treeProperties } from "./nodes.mjs";
 
 const LIBS = join(ROOT, "build", "libs");
 
@@ -115,20 +115,23 @@ function filesIn(folder) {
 function auditItem(jar, name, paths, loader, format) {
   const mixins = ["1.20.1", "1.21.1"].includes(format);
   const classes = ["MiningHelmet", "client/Beam", "client/BlockGlow", "client/Dust", "client/Headlamp",
-    "client/LampClient", "client/LampKey", "client/NearbyLamps", "mc/Helmet", "mc/HelmetItem", "mc/Lamp",
-    "mc/ToggleLamp",
+    "client/LampClient", "client/LampKey", "client/NearbyLamps", "client/VanillaPack", "mc/Helmet",
+    "mc/HelmetItem", "mc/Lamp", "mc/ToggleLamp",
     ...loaderClasses(loader, format), ...(mixins ? ["mc/UpgradeRecipe", "client/mixin/CustomHeadLayerMixin",
       "client/mixin/HumanoidArmorLayerMixin"] : [])];
   const required = [...classes.map((path) => `dev/mininghelmet/${path}.class`),
     ...filesIn(join(TREE, "src/main/resources")), ...filesIn(join(TREE, "src/generated", format)),
-    ...Object.keys(HELMETS).map((item) => `assets/mininghelmet/textures/item/${item}.png`),
     ...(mixins ? ["mininghelmet.mixins.json"] : []), ...(loader === "forge" ? ["mininghelmet.refmap.json"] : [])];
   required.filter((entry) => !paths.includes(entry)).forEach((entry) => fault(name, `missing ${entry}`));
   // NeoForge 1.21.1 drops a model that holds Forge's key, and a wrong key glows nowhere.
   const glow = { "1.20.1": "forge_data", "1.21.1": "neoforge_data" }[format] ?? "light_emission";
-  const model = entryText(jar, "assets/mininghelmet/models/item/mining_helmet.json");
-  const found = ["forge_data", "neoforge_data", "light_emission"].filter((key) => model.includes(`"${key}"`));
-  if (found.join() !== glow) fault(name, `the lit model glows by ${found.join(" and ") || "nothing"}, not ${glow}`);
+  const lit = "assets/mininghelmet/models/item";
+  for (const path of [`${lit}/mining_helmet.json`, `${VANILLA}/${lit}/worn.json`,
+    `${VANILLA}/${lit}/${mixins ? "mining_helmet_icon" : "lamp"}.json`]) {
+    const model = entryText(jar, path);
+    const found = ["forge_data", "neoforge_data", "light_emission"].filter((key) => model.includes(`"${key}"`));
+    if (found.join() !== glow) fault(name, `${path} glows by ${found.join(" and ") || "nothing"}, not ${glow}`);
+  }
 }
 
 /** The paths of the entries in a jar. */

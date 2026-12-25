@@ -8,6 +8,8 @@ lights up the block you're looking at and leaves your offhand free. Press **H** 
 You keep the original helmet's protection, custom name, and enchantments. The iron one never wears out.
 A smithing table upgrades diamond to netherite. The light won't stop mobs from spawning.
 
+For helmets that look like Minecraft's own, turn on **Vanilla-Style Mining Helmets** under Options → Resource Packs.
+
 With [Luminel](https://github.com/sparten11740/mc-luminel) 1.6.0 or later on your client, the lamp casts
 a beam up to 32 blocks ahead. A soft glow lights the ground around your feet. Craft the helmet with dyes
 to color both lights, or wash the dye out in a water cauldron.

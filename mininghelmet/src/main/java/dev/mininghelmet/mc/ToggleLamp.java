@@ -28,9 +28,6 @@ public record ToggleLamp() implements CustomPacketPayload {
     private static final String PATH = "toggle_lamp_2";
 
     public static ResourceLocation id() {
-        //? if <1.21 {
-        /*return new ResourceLocation(MiningHelmet.MOD_ID, PATH);
-        *///?} else
-        return ResourceLocation.fromNamespaceAndPath(MiningHelmet.MOD_ID, PATH);
+        return MiningHelmet.id(PATH);
     }
 }

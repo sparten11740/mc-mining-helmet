@@ -3,5 +3,7 @@
   "item.mininghelmet.diamond_mining_helmet": "Diamant-Grubenhelm",
   "item.mininghelmet.netherite_mining_helmet": "Netherit-Grubenhelm",
   "item.mininghelmet.mining_helmet.hint": "%s drücken, um die Lampe ein- oder auszuschalten",
-  "key.mininghelmet.toggle_lamp": "Stirnlampe ein-/ausschalten"
+  "key.mininghelmet.toggle_lamp": "Stirnlampe ein-/ausschalten",
+  "pack.mininghelmet.vanilla": "Grubenhelme im Vanilla-Stil",
+  "pack.mininghelmet.vanilla.description": "Minecrafts eigene Helme mit einer Lampe vorn"
 }

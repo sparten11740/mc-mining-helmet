@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+All three mining helmets can now look like Minecraft's own, with a lamp on the front. To get that look, turn on "Vanilla-Style Mining Helmets" under Options → Resource Packs. The pack comes with the mod. It's off by default, so your helmets still look as they did in 1.3.0.
+
+Resource packs that only change the helmets' textures still work. If your pack has its own helmet model, change `tintindex` from 0 to 2 for the lamp's glass and from 1 to 3 for the bulb. The glass takes the dye color, and the bulb stays white.
+
+If you keep the old numbers, the glass loses its dye color on Minecraft 1.20.1 and 1.21.1. On Fabric for those two versions, it also stops glowing. The old numbers still work on newer versions.
+
 ## 1.3.0 (2026-12-25)
 
 Other players' lamps now cast a visible cone of light in the air. You see your own cone only in third person. The cones show up to about 40 blocks away unless you use a shader pack. To hide them, turn off Light Beams in Luminel's settings.
