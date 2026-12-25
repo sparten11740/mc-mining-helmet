@@ -29,6 +29,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="luminel"
 mandatory=false
-versionRange="[${luminel_min_version},2-alpha)"
+versionRange="[${luminel_api_version},2-alpha)"
 ordering="NONE"
 side="CLIENT"

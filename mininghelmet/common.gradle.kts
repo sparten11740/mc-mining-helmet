@@ -67,9 +67,6 @@ repositories {
     mavenCentral()
 }
 
-// The oldest Luminel the metadata accepts: the node's own where it names one, as
-// Luminel came to its Minecraft later, else the API version.
-val luminelMinVersion = (findProperty("luminel_min_version") ?: parent!!.property("luminel_api_version")).toString()
 // Before 1.21.4 the game draws armor by its item's class, so mixins make it draw a helmet's own model instead.
 val mixins = if (dataFormat == "1.20.1" || dataFormat == "1.21.1") "$modId.mixins.json" else null
 // The mod's own properties, which every metadata template takes, the GameTests' too.
@@ -79,7 +76,7 @@ val modMetadata = mapOf(
     "mod_description" to parent!!.property("mod_description").toString(),
     "mod_version" to modVersion,
     "mod_license" to rootProject.property("mod_license").toString(),
-    "luminel_min_version" to luminelMinVersion,
+    "luminel_api_version" to parent!!.property("luminel_api_version").toString(),
     "minecraft_version_range" to property("minecraft_version_range").toString(),
 )
 extra["modMetadata"] = modMetadata

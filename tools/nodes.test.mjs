@@ -12,7 +12,6 @@ test("the 26.1.2 jars use the matching runtime for every advertised game version
     assert.deepEqual(releases.map((release) => release.minecraft_version), ["26.1", "26.1.1", "26.1.2"]);
     assert.deepEqual(releases.map((release) => release[key]), runtimes);
     assert.equal(build.minecraft_version, "26.1.2");
-    assert.equal(build.luminel_min_version, "1.2.5");
   }
 });
 
@@ -40,10 +39,4 @@ test("every supported loader and game combination belongs to exactly one artifac
       loaders.map((loader) => `${release.minecraft_version}-${loader}`));
   });
   assert.deepEqual(served.sort(), expected.sort());
-});
-
-test("Builds for 26.4 and 26.4.1 exclude the Luminel versions that crash there", () => {
-  for (const node of ["26.4-fabric", "26.4-neoforge", "26.4.1-fabric"]) {
-    assert.equal(nodeProperties(node).luminel_min_version, "1.2.6");
-  }
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+Other players' lamps now cast a visible cone of light in the air. You see your own cone only in third person. The cones show up to about 40 blocks away unless you use a shader pack. To hide them, turn off Light Beams in Luminel's settings.
+
+The NeoForge file for 26.4 now also runs on Minecraft 26.4.1. Until now, only Fabric had a file for 26.4.1.
+
+If you use Luminel, update it to 1.6.0 or later. Older versions no longer work with this release. Without Luminel, your lamp still gives off a simpler light with no visible cone. Servers don't need Luminel.
+
 ## 1.2.0 (2026-12-24)
 
 Diamond and netherite helmets can now become mining helmets too. Craft either one with a lantern, or upgrade a diamond mining helmet to netherite in a smithing table. They protect, wear out, repair, and enchant like the originals.

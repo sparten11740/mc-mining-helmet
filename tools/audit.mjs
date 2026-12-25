@@ -52,7 +52,7 @@ function dependencyRange(toml, id) {
   return block?.match(/versionRange\s*=\s*"([^"]*)"/)?.[1];
 }
 
-/** A shared jar must admit the oldest tested runtime as well as the version it was built against. */
+/** A shared jar must admit every version it is advertised for, from its oldest tested runtime on. */
 function auditShared(name, loader, properties, text) {
   const releases = supportedReleases(properties);
   if (releases.length < 2) return;
@@ -72,14 +72,14 @@ function auditShared(name, loader, properties, text) {
   }
 }
 
-/** Validate the optional client library on every loader, including the fixed Fabric 26.4 line. */
+/** Validate the optional client library on every loader. */
 function auditLuminel(name, loader, properties, text) {
   const fabric = loader === "fabric";
   const metadata = fabric ? JSON.parse(text) : null;
-  const minimum = properties.luminel_min_version ?? treeProperties().luminel_api_version;
-  if (minimum && (fabric
+  const minimum = treeProperties().luminel_api_version;
+  if (fabric
     ? metadata.suggests?.luminel !== `>=${minimum} <2.0.0-` || !metadata.breaks?.luminel?.includes(`<${minimum}`)
-    : dependencyRange(text, "luminel") !== `[${minimum},2-alpha)`)) {
+    : dependencyRange(text, "luminel") !== `[${minimum},2-alpha)`) {
     fault(name, `expected Luminel 1.x from ${minimum} on Minecraft ${properties.minecraft_version}`);
   }
 }

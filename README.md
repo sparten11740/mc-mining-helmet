@@ -8,11 +8,12 @@ lights up the block you're looking at and leaves your offhand free. Press **H** 
 You keep the original helmet's protection, custom name, and enchantments. The iron one never wears out.
 A smithing table upgrades diamond to netherite. The light won't stop mobs from spawning.
 
-With [Luminel](https://github.com/sparten11740/mc-luminel) on your client, the lamp casts a beam up to
-32 blocks ahead. A soft glow lights the ground around your feet. Craft the helmet with dyes to color
-both lights, or wash the dye out in a water cauldron.
+With [Luminel](https://github.com/sparten11740/mc-luminel) 1.6.0 or later on your client, the lamp casts
+a beam up to 32 blocks ahead. A soft glow lights the ground around your feet. Craft the helmet with dyes
+to color both lights, or wash the dye out in a water cauldron.
 
-You can see other players' beams up to 64 blocks away, even if you're not wearing a helmet. Only the
+You can see other players' lights up to 64 blocks away, even if you're not wearing a helmet. Closer up and
+without a shader pack, you also see their light cones in the air, and your own in third person. Only the
 viewer needs Luminel. Without it, you see just your own lamp's white light. That's also the default for
 [unsupported shader packs](https://github.com/sparten11740/mc-luminel/blob/main/luminel-packs/README.md).
 

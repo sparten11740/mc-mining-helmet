@@ -28,7 +28,6 @@ final class Headlamp {
     /** Draw in tick order so the local lamp gets first use of the frame's shared quad budget. */
     private static final List<Headlamp> WITH_DUST = new ArrayList<>();
     private static final LitDrawing DRAWING = LuminelApi.drawAfterLights(Headlamp::drawDust);
-    private static final double OWN_EYES = 0.5;
 
     private final Player wearer;
     private final Beam beam;
@@ -37,15 +36,12 @@ final class Headlamp {
     private float oldEyeHeight;
     private int color;
     private boolean seen;
-    /** Whether the camera was away from the wearer's eyes in the last frame. */
-    private boolean outside;
 
     private Headlamp(Player wearer, boolean local) {
         this.wearer = wearer;
         beam = new Beam(wearer.level(), this::pose, local);
         dust = new Dust(local);
         eyeHeight = wearer.getEyeHeight();
-        outside = !local;
     }
 
     /** Whether Luminel can draw now. Under a shader pack it doesn't know, it usually can't. */
@@ -75,8 +71,15 @@ final class Headlamp {
         lamp.seen = true;
         lamp.easeEyes();
         lamp.color = Lamp.light(MiningHelmet.headItem(player));
-        lamp.beam.shine(lamp.color);
-        lamp.tickDust(share);
+        boolean outside = !lamp.behindEyes();
+        lamp.beam.shine(lamp.color, outside);
+        lamp.tickDust(share, outside);
+    }
+
+    /** Whether the camera looks through the wearer's eyes, where the beam in the air would only fog the view. */
+    private boolean behindEyes() {
+        Minecraft game = Minecraft.getInstance();
+        return wearer == game.getCameraEntity() && game.options.getCameraType().isFirstPerson();
     }
 
     /** Stop renewing and release the player immediately on switch-off, removal, logout or level change. */
@@ -89,7 +92,7 @@ final class Headlamp {
         return false;
     }
 
-    private void tickDust(float share) {
+    private void tickDust(float share, boolean outside) {
         if (share == 0 || !DRAWING.calledThisFrame() || !beam.drawn()) {
             dust.clear();
             return;
@@ -121,7 +124,6 @@ final class Headlamp {
         for (Headlamp light : WITH_DUST) {
             if (light.beam.drawn() && light.pose(frame.partialTick(), pose)) {
                 Vector3d lamp = lamp(pose);
-                light.outside = lamp.distance(frame.cameraX(), frame.cameraY(), frame.cameraZ()) > OWN_EYES;
                 light.dust.draw(frame, lamp, aim(pose), light.color);
             }
         }

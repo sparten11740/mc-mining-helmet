@@ -19,6 +19,10 @@ final class Beam {
     private static final float REACH = 32;
     /** One light is dim past a few blocks, and intensity stops at 1, so the beam counts as several. */
     private static final float STRENGTH = 5;
+    /** How thick the air looks in the beam. Much more is a cone from the side, but fog to who looks at the lamp. */
+    private static final float HAZE = 0.15F;
+    /** The radius of the lamp's glass, which the beam in the air starts as wide as. */
+    private static final float LENS = 0.1F;
     /** Lights the floor and walls a few blocks around the wearer, softly enough that the beam stays the brightest. */
     static final float GLOW_REACH = 10;
     private final LightGroup group;
@@ -28,10 +32,11 @@ final class Beam {
             .priority(local ? LightPriority.HIGH : LightPriority.NORMAL);
     }
 
-    void shine(int color) {
+    /** @param inAir whether the beam shows in the air too */
+    void shine(int color, boolean inAir) {
         group.set(List.of(
             SpotLight.at(0, UP, FORWARD).aim(0, 0, 1).cone(INNER_ANGLE, OUTER_ANGLE)
-                .color(color).reach(REACH).countsAs(STRENGTH),
+                .color(color).reach(REACH).countsAs(STRENGTH).haze(inAir ? HAZE : 0).lens(LENS),
             PointLight.at(0, 0, 0).color(color).reach(GLOW_REACH)));
     }
 

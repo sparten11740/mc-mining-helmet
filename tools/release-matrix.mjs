@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One upload per artifact, including each earlier runtime served by the same jar.
+// One upload per artifact, with every game version its jar serves.
 import { LOADER_NAMES, loaderOf, nodeProperties, nodes, supportedReleases } from "./nodes.mjs";
 
 const include = nodes().map((node) => {

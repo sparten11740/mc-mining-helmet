@@ -36,7 +36,7 @@ final class BeamTest {
     void renewsBothLightsAndClearsThemTogether() {
         Beam beam = new Beam(level, (partial, transform) -> true, true);
         for (int tick = 0; tick < 30; tick++) {
-            beam.shine(tick < 15 ? Lamp.WARM : CYAN);
+            beam.shine(tick < 15 ? Lamp.WARM : CYAN, false);
             engine.tick().frame();
             assertEquals(2, engine.lights(owner).size());
             assertTrue(beam.drawn());
@@ -55,13 +55,18 @@ final class BeamTest {
     }
 
     @Test
-    void eachWearerHasAnIndependentPoseAndSwitch() {
+    void eachWearerHasAnIndependentPoseSwitchAndCone() {
         Beam local = new Beam(level, (partial, transform) -> true, true);
         Beam other = new Beam(level, (partial, transform) -> move(transform, partial), false);
-        local.shine(Lamp.WARM);
-        other.shine(CYAN);
+        // One's own in third person, and a wearer spectated through their eyes.
+        local.shine(Lamp.WARM, true);
+        other.shine(CYAN, false);
         engine.frame();
         assertEquals(4, engine.lights(owner).size());
+        SpotLight own = assertInstanceOf(SpotLight.class, engine.lights(owner).get(0));
+        SpotLight theirs = assertInstanceOf(SpotLight.class, engine.lights(owner).get(2));
+        assertTrue(own.haze() > 0 && own.lens() > 0);
+        assertEquals(0, theirs.haze());
         assertEquals(LightPriority.HIGH, engine.groups(owner).get(0).priority());
         LightGroup remote = (LightGroup) engine.groups(owner).get(1);
         assertEquals(LightPriority.NORMAL, remote.priority());
@@ -86,13 +91,13 @@ final class BeamTest {
     @Test
     void stopsOnMissedTicksAndCannotRelightTheNextWorld() {
         Beam other = new Beam(level, (partial, transform) -> true, false);
-        other.shine(CYAN);
+        other.shine(CYAN, true);
         engine.tick(14);
         assertTrue(engine.lights(owner).isEmpty());
-        other.shine(CYAN);
+        other.shine(CYAN, true);
         assertEquals(2, engine.lights(owner).size());
         engine.leaveLevel().enterLevel(new Object());
-        other.shine(CYAN);
+        other.shine(CYAN, true);
         assertTrue(engine.lights(owner).isEmpty());
     }
 }
