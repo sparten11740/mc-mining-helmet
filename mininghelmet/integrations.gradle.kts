@@ -5,6 +5,23 @@ dependencies {
     add("testImplementation", "dev.luminel:luminel-api-testkit:$luminelVersion")
 }
 
+// Curios adds slots to wear things in, on Forge and NeoForge. Only the GameTests run with it.
+findProperty("curios_version")?.let { version ->
+    repositories {
+        exclusiveContent {
+            forRepository { maven("https://maven.theillusivec4.top/") { name = "Curios" } }
+            filter { includeGroup("top.theillusivec4.curios") }
+        }
+    }
+    val curios = "top.theillusivec4.curios:curios-${name.substringAfterLast('-')}:$version"
+    val gametestRuntime = extra["gametestRuntime"].toString()
+    dependencies {
+        add("compileOnly", "$curios:api")
+        add("gametestCompileOnly", "$curios:api")
+        add(gametestRuntime, curios)
+    }
+}
+
 // Pass absolute local jar paths only to the node being launched. Older loaders remap them for development.
 val runtimeConfiguration = extra["integrationRuntime"].toString()
 val runModsHere = gradle.startParameter.taskNames.any { it.startsWith("${project.path}:") }

@@ -12,12 +12,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 //?} else {
 /*import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
 *///?}
@@ -41,6 +43,10 @@ public final class ForgeRegistration {
         recipes.register(bus);
         //?}
         bus.addListener(ForgeRegistration::setUp);
+        // CuriosSlots names Curios' classes, so it must only load where Curios is installed.
+        if (ModList.get().isLoaded("curios")) {
+            MiningHelmet.addSlots(CuriosSlots::helmet);
+        }
     }
 
     /**

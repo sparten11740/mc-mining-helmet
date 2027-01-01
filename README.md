@@ -8,6 +8,9 @@ lights up the block you're looking at and leaves your offhand free. Press **H** 
 You keep the original helmet's protection, custom name, and enchantments. The iron one never wears out.
 A smithing table upgrades diamond to netherite. The light won't stop mobs from spawning.
 
+On Forge and NeoForge, a mining helmet also fits in the [Curios](https://www.curseforge.com/minecraft/mc-mods/curios)
+head slot, so you can wear another helmet with it. There it only gives light: it doesn't show or protect you.
+
 For helmets that look like Minecraft's own, turn on **Vanilla-Style Mining Helmets** under Options → Resource Packs.
 
 With [Luminel](https://github.com/sparten11740/mc-luminel) 1.6.0 or later on your client, the lamp casts

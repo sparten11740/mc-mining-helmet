@@ -35,6 +35,8 @@ val integrationJars = configurations.create("integrationJars") { isTransitive = 
 configurations.named("runtimeClasspath") { extendsFrom(integrationJars) }
 configurations.named("gametestRuntimeClasspath") { extendsFrom(integrationJars) }
 extra["integrationRuntime"] = "integrationJars"
+// Curios, for the GameTests only.
+extra["gametestRuntime"] = "gametestRuntimeOnly"
 apply(from = treeDir.resolve("integrations.gradle.kts"))
 
 neoForge {

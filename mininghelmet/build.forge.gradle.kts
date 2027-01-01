@@ -37,6 +37,9 @@ apply(from = treeDir.resolve("blockpilot.gradle.kts"))
 
 // Optional local mods for development runs.
 extra["integrationRuntime"] = "modRuntimeOnly"
+// Curios, for the GameTests only.
+obfuscation.createRemappingConfiguration(configurations.getByName("gametestRuntimeOnly"))
+extra["gametestRuntime"] = "modGametestRuntimeOnly"
 apply(from = treeDir.resolve("integrations.gradle.kts"))
 
 legacyForge {

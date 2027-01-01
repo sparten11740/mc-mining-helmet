@@ -2,6 +2,7 @@ package dev.mininghelmet.platform.neoforge;
 
 import dev.mininghelmet.MiningHelmet;
 import dev.mininghelmet.gametest.MiningHelmetTests;
+import dev.mininghelmet.platform.forgelike.CuriosChecks;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 //? if <1.21.5 {
@@ -34,6 +35,7 @@ public final class MiningHelmetGameTests {
     //? if <1.21.5 {
     @GameTest(template = MiningHelmetTests.SITE, timeoutTicks = MiningHelmetTests.MAX_TICKS)
     public static void all(GameTestHelper helper) {
+        CuriosChecks.all(FakePlayerFactory.getMinecraft(helper.getLevel()));
         MiningHelmetTests.all(helper, FakePlayerFactory::getMinecraft);
     }
     //?} else {
@@ -50,6 +52,7 @@ public final class MiningHelmetGameTests {
 
     /^* Plays every test, with NeoForge's make-believe server players. ^/
     private static void all(GameTestHelper helper) {
+        CuriosChecks.all(FakePlayerFactory.getMinecraft(helper.getLevel()));
         MiningHelmetTests.all(helper, FakePlayerFactory::getMinecraft);
     }
 

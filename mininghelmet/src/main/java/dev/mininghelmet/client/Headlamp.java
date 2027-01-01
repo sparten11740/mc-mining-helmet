@@ -21,7 +21,7 @@ import org.joml.Matrix4d;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
-/** Each client follows the helmets it sees in Minecraft's equipment updates. */
+/** Each client follows the helmets it sees players wear. */
 final class Headlamp {
     /** A respawn can replace the player object without changing its UUID or entity ID. */
     private static final Map<Player, Headlamp> ACTIVE = new IdentityHashMap<>();
@@ -70,7 +70,7 @@ final class Headlamp {
         Headlamp lamp = ACTIVE.computeIfAbsent(player, wearer -> new Headlamp(wearer, local));
         lamp.seen = true;
         lamp.easeEyes();
-        lamp.color = Lamp.light(MiningHelmet.headItem(player));
+        lamp.color = Lamp.light(MiningHelmet.helmet(player));
         boolean outside = !lamp.behindEyes();
         lamp.beam.shine(lamp.color, outside);
         lamp.tickDust(share, outside);

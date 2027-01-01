@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The recipes, dye data and the helmets' looks in four formats. Writes src/generated afresh, so nothing it no longer
-// makes stays behind.
+// The recipes, dye data, Curios' slot and the helmets' looks in four formats. Writes src/generated afresh, so nothing
+// it no longer makes stays behind.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LOOKS, looks } from "./models.mjs";
@@ -82,9 +82,12 @@ for (const format of LOOKS) {
     addition: modern ? "#minecraft:netherite_tool_materials" : ingredient("minecraft:netherite_ingot"),
     result: { [oldest ? "item" : "id"]: netherite },
   });
+  const all = Object.keys(HELMETS).map((item) => `${mod}:${item}`);
+  // Curios gives players its head slot, and our helmets fit in it. Without Curios nothing uses these.
+  write(format, `data/${mod}/curios/entities/player.json`, { entities: ["player"], slots: ["head"] });
+  write(format, `data/curios/tags/${oldest ? "items" : "item"}/head.json`, { values: all });
   // 1.20.1 goes by the items' class here too.
   if (!oldest) {
-    const all = Object.keys(HELMETS).map((item) => `${mod}:${item}`);
     tag(format === "26.1" ? "cauldron_can_remove_dye" : "dyeable", all);
     tag("enchantable/head_armor", all);
     tag("enchantable/equippable", all);

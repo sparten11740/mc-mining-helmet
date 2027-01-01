@@ -2,6 +2,7 @@ package dev.mininghelmet;
 
 import dev.mininghelmet.mc.HelmetItem;
 import dev.mininghelmet.mc.Lamp;
+import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +14,9 @@ import org.slf4j.LoggerFactory;
 /** The mod's identity and what a worn helmet does, on every loader. */
 public final class MiningHelmet {
     public static final String MOD_ID = "mininghelmet";
+
+    /** Finds a helmet in the slots another mod adds. */
+    private static Function<Player, ItemStack> otherSlots = player -> ItemStack.EMPTY;
 
     private MiningHelmet() {
     }
@@ -29,17 +33,28 @@ public final class MiningHelmet {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    public static boolean wornBy(Player player) {
-        return headItem(player).getItem() instanceof HelmetItem;
+    /** Lets a helmet shine from another mod's slots too. */
+    public static void addSlots(Function<Player, ItemStack> slots) {
+        otherSlots = slots;
     }
 
-    public static ItemStack headItem(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD);
+    public static boolean isHelmet(ItemStack stack) {
+        return stack.getItem() instanceof HelmetItem;
+    }
+
+    public static boolean wornBy(Player player) {
+        return isHelmet(helmet(player));
+    }
+
+    /** The helmet the player wears, or an empty stack. One on the head comes before any in another mod's slots. */
+    public static ItemStack helmet(Player player) {
+        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+        return isHelmet(head) ? head : otherSlots.apply(player);
     }
 
     /** Whether the player wears the helmet with its lamp switched on. */
     public static boolean lampOn(Player player) {
-        return wornBy(player) && Lamp.isOn(headItem(player));
+        return wornBy(player) && Lamp.isOn(helmet(player));
     }
 
     /** Whether the player has a lamp on and a hand to switch it with, which spectators and the dead have not. */
@@ -60,8 +75,8 @@ public final class MiningHelmet {
         if (!canSwitch(player)) {
             return;
         }
-        boolean on = !Lamp.isOn(headItem(player));
-        Lamp.set(headItem(player), on);
+        boolean on = !Lamp.isOn(helmet(player));
+        Lamp.set(helmet(player), on);
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.LEVER_CLICK,
             SoundSource.PLAYERS, 0.3F, on ? 1.6F : 1.3F);
     }
