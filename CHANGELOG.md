@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0 (unreleased)
+## 1.5.0 (2027-01-01)
 
 On Forge and NeoForge, mining helmets now also fit in the Curios head slot, so you can wear another helmet and still have your lamp. The light, its color and the H key work as usual. A mining helmet in that slot doesn't show on your head and gives no protection. If you wear one in the normal head slot too, only that one lights up. Curios is optional.
 
